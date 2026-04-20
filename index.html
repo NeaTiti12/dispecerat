@@ -40,7 +40,7 @@
     min-height: 100vh;
     line-height: 1.6;
   }
-  .container { max-width: 1200px; margin: 0 auto; }
+  .container { max-width: 1400px; margin: 0 auto; }
   h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
   h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
   input, select, button {
@@ -64,31 +64,15 @@
   }
   button:hover { background: var(--bg-secondary); }
   button:active { transform: scale(0.98); }
-  button.primary {
-    background: #378ADD;
-    color: white;
-    border-color: #185FA5;
-    font-weight: 500;
-  }
+  button.primary { background: #378ADD; color: white; border-color: #185FA5; font-weight: 500; }
   button.primary:hover { background: #185FA5; }
-  button.success {
-    background: #3B6D11;
-    color: white;
-    border-color: #27500A;
-    font-weight: 500;
-  }
+  button.success { background: #3B6D11; color: white; border-color: #27500A; font-weight: 500; }
   button.success:hover { background: #27500A; }
-  button.danger {
-    background: #A32D2D;
-    color: white;
-    border-color: #791F1F;
-  }
+  button.danger { background: #A32D2D; color: white; border-color: #791F1F; }
   .badge {
     display: inline-block;
-    font-size: 11px;
-    font-weight: 500;
-    padding: 3px 10px;
-    border-radius: var(--radius-md);
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: var(--radius-md);
   }
   .card {
     background: var(--bg-primary);
@@ -97,25 +81,17 @@
     overflow: hidden;
   }
   .sr-only {
-    position: absolute;
-    width: 1px; height: 1px;
-    overflow: hidden;
-    clip: rect(0,0,0,0);
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0,0,0,0);
   }
   .pulse { animation: pulse 1.5s ease-in-out infinite; }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
   .blink { animation: blink 1s ease-in-out infinite; }
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 </style>
 </head>
 <body>
-<h2 class="sr-only">Dispecerat tranzit Joița către Cluj, Timișoara, Iași cu Google Maps live</h2>
+<h2 class="sr-only">Dispecerat tranzit Joița către 5 destinații cu Google Maps live</h2>
 
 <div class="container">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
@@ -140,12 +116,12 @@
       <div>
         <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Cheie Google Maps API</label>
         <input type="password" id="api-key-input" placeholder="AIzaSy..." style="width: 100%;">
-        <p style="font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0;">Se salvează doar în browserul tău, nu se trimite nicăieri</p>
+        <p style="font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0;">Se salvează doar în browserul tău</p>
       </div>
       <div>
         <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Mod de date</label>
         <select id="mode-select" style="width: 100%;">
-          <option value="demo">DEMO (simulare, fără cheie)</option>
+          <option value="demo">DEMO (simulare)</option>
           <option value="live">LIVE (Google Maps real)</option>
         </select>
       </div>
@@ -154,18 +130,23 @@
         <input type="number" id="buffer-input" value="20" min="0" max="120" style="width: 100%;">
       </div>
       <div>
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Buffer frontieră BG (min)</label>
+        <input type="number" id="border-buffer-input" value="30" min="0" max="180" style="width: 100%;">
+        <p style="font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0;">Doar pentru ruta Sofia</p>
+      </div>
+      <div>
         <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Recalculare automată</label>
         <select id="interval-select" style="width: 100%;">
           <option value="15">La 15 minute</option>
           <option value="30" selected>La 30 minute</option>
           <option value="60">La 60 minute</option>
-          <option value="0">Dezactivat (doar manual)</option>
+          <option value="0">Dezactivat</option>
         </select>
       </div>
     </div>
     <div style="margin-top: 1rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary);">
-      <strong style="color: var(--text-primary);">Factori corecție camion aplicați automat:</strong>
-      8p ≤3,5t: ×1.05 (fără limitator) · 14p &gt;3,5t: ×1.18 (limitator UE 90 km/h) · 32p TIR: ×1.20 (limitator + pante)<br>
+      <strong style="color: var(--text-primary);">Factori corecție camion:</strong>
+      8p ≤3,5t: ×1.05 · 14p &gt;3,5t: ×1.18 (limitator UE 90 km/h) · 32p TIR: ×1.20<br>
       Pauza 45 min (Reg. UE 561/2006) se adaugă automat dacă timp condus &gt; 4h30.
     </div>
     <div style="margin-top: 1rem; display: flex; gap: 8px;">
@@ -189,27 +170,93 @@
   <div id="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;"></div>
 
   <div style="margin-top: 1.5rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 11px; color: var(--text-secondary); text-align: center;">
-    Date salvate local (localStorage) · Google Maps Distance Matrix API cu <code>departure_time=now, traffic_model=bestguess</code> · Factor camion conform OUG 195/2002 + Dir. 92/6/CEE
+    Date salvate local · Google Maps Distance Matrix cu <code>departure_time=now</code> · OUG 195/2002 + Dir. 92/6/CEE
   </div>
 </div>
 
 <script>
 (function() {
-  const DESTINATIONS = [
-    { id: 'cluj',      name: 'Cluj-Napoca', lat: 46.7712, lng: 23.6236, defaultArrival: '07:00', fallbackTransit: 7.10, km: 537 },
-    { id: 'timisoara', name: 'Timișoara',   lat: 45.7489, lng: 21.2087, defaultArrival: '08:00', fallbackTransit: 7.30, km: 560 },
-    { id: 'iasi',      name: 'Iași',        lat: 47.1585, lng: 27.6014, defaultArrival: '09:00', fallbackTransit: 6.26, km: 450 }
+  const FIXED_DESTINATIONS = [
+    { id: 'cluj', name: 'Cluj-Napoca', lat: 46.7712, lng: 23.6236, defaultArrival: '07:00', defaultDay: 1, fallbackTransit: 7.10, km: 537, international: false },
+    { id: 'timisoara', name: 'Timișoara', lat: 45.7489, lng: 21.2087, defaultArrival: '08:00', defaultDay: 1, fallbackTransit: 7.30, km: 560, international: false },
+    { id: 'iasi', name: 'Iași', lat: 47.1585, lng: 27.6014, defaultArrival: '09:00', defaultDay: 1, fallbackTransit: 6.26, km: 450, international: false },
+    { id: 'sofia', name: 'Sofia (BG)', lat: 42.6977, lng: 23.3219, defaultArrival: '23:00', defaultDay: 0, fallbackTransit: 7.50, km: 470, international: true }
   ];
+
+  const COUNTY_CAPITALS = [
+    { id: 'ab', name: 'Alba Iulia', lat: 46.0733, lng: 23.5805 },
+    { id: 'ar', name: 'Arad', lat: 46.1866, lng: 21.3123 },
+    { id: 'ag', name: 'Pitești', lat: 44.8565, lng: 24.8692 },
+    { id: 'bc', name: 'Bacău', lat: 46.5670, lng: 26.9146 },
+    { id: 'bh', name: 'Oradea', lat: 47.0458, lng: 21.9183 },
+    { id: 'bn', name: 'Bistrița', lat: 47.1333, lng: 24.5000 },
+    { id: 'br', name: 'Brăila', lat: 45.2692, lng: 27.9574 },
+    { id: 'bv', name: 'Brașov', lat: 45.6579, lng: 25.6012 },
+    { id: 'bt', name: 'Botoșani', lat: 47.7465, lng: 26.6697 },
+    { id: 'bz', name: 'Buzău', lat: 45.1500, lng: 26.8333 },
+    { id: 'b',  name: 'București', lat: 44.4268, lng: 26.1025 },
+    { id: 'cs', name: 'Reșița', lat: 45.3009, lng: 21.8892 },
+    { id: 'cl', name: 'Călărași', lat: 44.2026, lng: 27.3306 },
+    { id: 'cj', name: 'Cluj-Napoca (jud.)', lat: 46.7712, lng: 23.6236 },
+    { id: 'ct', name: 'Constanța', lat: 44.1598, lng: 28.6348 },
+    { id: 'cv', name: 'Sfântu Gheorghe', lat: 45.8636, lng: 25.7889 },
+    { id: 'db', name: 'Târgoviște', lat: 44.9249, lng: 25.4541 },
+    { id: 'dj', name: 'Craiova', lat: 44.3302, lng: 23.7949 },
+    { id: 'gl', name: 'Galați', lat: 45.4353, lng: 28.0080 },
+    { id: 'gr', name: 'Giurgiu', lat: 43.9037, lng: 25.9699 },
+    { id: 'gj', name: 'Târgu Jiu', lat: 45.0353, lng: 23.2747 },
+    { id: 'hr', name: 'Miercurea Ciuc', lat: 46.3594, lng: 25.8008 },
+    { id: 'hd', name: 'Deva', lat: 45.8774, lng: 22.9160 },
+    { id: 'il', name: 'Slobozia', lat: 44.5645, lng: 27.3640 },
+    { id: 'is', name: 'Iași (jud.)', lat: 47.1585, lng: 27.6014 },
+    { id: 'if', name: 'Ilfov (Buftea)', lat: 44.5625, lng: 25.9470 },
+    { id: 'mm', name: 'Baia Mare', lat: 47.6575, lng: 23.5685 },
+    { id: 'mh', name: 'Drobeta-Turnu Severin', lat: 44.6369, lng: 22.6597 },
+    { id: 'ms', name: 'Târgu Mureș', lat: 46.5425, lng: 24.5579 },
+    { id: 'nt', name: 'Piatra Neamț', lat: 46.9275, lng: 26.3708 },
+    { id: 'ot', name: 'Slatina', lat: 44.4302, lng: 24.3644 },
+    { id: 'ph', name: 'Ploiești', lat: 44.9469, lng: 26.0110 },
+    { id: 'sm', name: 'Satu Mare', lat: 47.7921, lng: 22.8578 },
+    { id: 'sj', name: 'Zalău', lat: 47.1905, lng: 23.0572 },
+    { id: 'sb', name: 'Sibiu', lat: 45.7983, lng: 24.1256 },
+    { id: 'sv', name: 'Suceava', lat: 47.6514, lng: 26.2556 },
+    { id: 'tr', name: 'Alexandria', lat: 43.9706, lng: 25.3330 },
+    { id: 'tm', name: 'Timișoara (jud.)', lat: 45.7489, lng: 21.2087 },
+    { id: 'tl', name: 'Tulcea', lat: 45.1667, lng: 28.8000 },
+    { id: 'vs', name: 'Vaslui', lat: 46.6407, lng: 27.7276 },
+    { id: 'vl', name: 'Râmnicu Vâlcea', lat: 45.1047, lng: 24.3751 },
+    { id: 'vn', name: 'Focșani', lat: 45.6958, lng: 27.1861 }
+  ];
+
   const ORIGIN = { lat: 44.5106, lng: 25.8850, name: 'Joița, Giurgiu' };
   const TRUCK_FACTORS = { '8p': 1.05, '14p': 1.18, '32p': 1.20 };
   const TRUCK_LABELS = { '8p': 'Camion 8 paleți (≤3,5t)', '14p': 'Camion 14 paleți', '32p': 'TIR 32 paleți' };
-  const STORAGE_KEY = 'dispecerat_tranzit_v1';
+  const STORAGE_KEY = 'dispecerat_tranzit_v2';
 
   let state = loadState();
   let googleMapsLoaded = false;
   let distanceMatrixService = null;
   let recalcInterval = null;
   let mapsLoadingPromise = null;
+
+  function getAllDestinations() {
+    const variable = COUNTY_CAPITALS.find(c => c.id === state.settings.variableDestId) || COUNTY_CAPITALS.find(c => c.id === 'bv');
+    return [
+      ...FIXED_DESTINATIONS,
+      {
+        id: 'variable',
+        name: variable.name,
+        lat: variable.lat,
+        lng: variable.lng,
+        defaultArrival: '10:00',
+        defaultDay: 1,
+        fallbackTransit: 5.0,
+        km: null,
+        international: false,
+        isVariable: true
+      }
+    ];
+  }
 
   function loadState() {
     try {
@@ -223,38 +270,57 @@
             if (parsed.trips[k].estimatedArrival) parsed.trips[k].estimatedArrival = new Date(parsed.trips[k].estimatedArrival);
           });
         }
+        if (!parsed.settings) parsed.settings = {};
+        if (!parsed.settings.variableDestId) parsed.settings.variableDestId = 'bv';
+        if (parsed.settings.borderBufferMin === undefined) parsed.settings.borderBufferMin = 30;
+        if (parsed.settings.bufferMin === undefined) parsed.settings.bufferMin = 20;
+        if (parsed.settings.intervalMin === undefined) parsed.settings.intervalMin = 30;
+        if (parsed.settings.mode === undefined) parsed.settings.mode = 'demo';
+        if (parsed.settings.apiKey === undefined) parsed.settings.apiKey = '';
+        if (!parsed.history) parsed.history = [];
+        const allIds = [...FIXED_DESTINATIONS.map(d => d.id), 'variable'];
+        allIds.forEach(id => {
+          if (!parsed.trips[id]) {
+            const def = FIXED_DESTINATIONS.find(d => d.id === id) || { defaultArrival: '10:00', defaultDay: 1, fallbackTransit: 5.0 };
+            parsed.trips[id] = createDefaultTrip(def);
+          }
+          if (parsed.trips[id].arrivalDay === undefined) parsed.trips[id].arrivalDay = 1;
+        });
         return parsed;
       }
     } catch(e) { console.error('State load error', e); }
     return createDefaultState();
   }
 
+  function createDefaultTrip(d) {
+    return {
+      arrivalTime: d.defaultArrival,
+      arrivalDay: d.defaultDay !== undefined ? d.defaultDay : 1,
+      truckType: '14p',
+      transitHours: d.fallbackTransit,
+      previousTransit: d.fallbackTransit,
+      lastCalc: null,
+      confirmed: false,
+      confirmedAt: null,
+      estimatedArrival: null,
+      lastError: null
+    };
+  }
+
   function createDefaultState() {
     const s = {
       trips: {},
-      settings: { apiKey: '', mode: 'demo', bufferMin: 20, intervalMin: 30 },
+      settings: { apiKey: '', mode: 'demo', bufferMin: 20, borderBufferMin: 30, intervalMin: 30, variableDestId: 'bv' },
       history: []
     };
-    DESTINATIONS.forEach(d => {
-      s.trips[d.id] = {
-        arrivalTime: d.defaultArrival,
-        truckType: '14p',
-        transitHours: d.fallbackTransit,
-        previousTransit: d.fallbackTransit,
-        lastCalc: null,
-        confirmed: false,
-        confirmedAt: null,
-        estimatedArrival: null,
-        lastError: null
-      };
-    });
+    FIXED_DESTINATIONS.forEach(d => { s.trips[d.id] = createDefaultTrip(d); });
+    s.trips['variable'] = createDefaultTrip({ defaultArrival: '10:00', defaultDay: 1, fallbackTransit: 5.0 });
     return s;
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch(e) { console.error('State save error', e); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch(e) { console.error('State save error', e); }
   }
 
   function formatDur(hours) {
@@ -271,11 +337,22 @@
     return String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
   }
 
-  function parseTime(timeStr) {
+  function dayLabel(d) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const target = new Date(d); target.setHours(0,0,0,0);
+    const diff = Math.round((target - today) / 86400000);
+    if (diff === 0) return 'azi';
+    if (diff === 1) return 'mâine';
+    if (diff === -1) return 'ieri';
+    if (diff > 0) return 'în ' + diff + ' zile';
+    return 'acum ' + Math.abs(diff) + ' zile';
+  }
+
+  function parseTimeWithDay(timeStr, dayOffset) {
     const [h, m] = timeStr.split(':').map(Number);
     const d = new Date();
     d.setHours(h, m, 0, 0);
-    if (d < new Date()) d.setDate(d.getDate() + 1);
+    d.setDate(d.getDate() + (dayOffset || 0));
     return d;
   }
 
@@ -295,62 +372,46 @@
     blue:   { bg: '#E6F1FB', border: '#185FA5', text: '#042C53', accent: '#0C447C' }
   };
 
-  // === GOOGLE MAPS INTEGRATION — FIXED ===
-  // Folosesc callback-ul oficial Google în loc de event onload
   function loadGoogleMaps(apiKey) {
-    // Dacă deja e în curs de încărcare, returnează promise-ul existent
     if (mapsLoadingPromise) return mapsLoadingPromise;
-    
-    // Dacă deja e încărcat
     if (window.google && window.google.maps && window.google.maps.DistanceMatrixService) {
       googleMapsLoaded = true;
       distanceMatrixService = new google.maps.DistanceMatrixService();
       return Promise.resolve();
     }
-
     mapsLoadingPromise = new Promise((resolve, reject) => {
-      // Timeout de siguranță — 15 secunde
       const timeoutId = setTimeout(() => {
-        reject(new Error('Timeout: Google Maps nu s-a încărcat în 15 secunde. Verifică cheia, restricțiile și conexiunea la internet.'));
+        reject(new Error('Timeout: Google Maps nu s-a încărcat în 15 secunde.'));
       }, 15000);
-
-      // Callback-ul oficial folosit de Google
       window.initGoogleMaps = function() {
         clearTimeout(timeoutId);
         try {
           if (!google || !google.maps || !google.maps.DistanceMatrixService) {
-            reject(new Error('Google Maps încărcat dar DistanceMatrixService lipsește'));
+            reject(new Error('DistanceMatrixService lipsește'));
             return;
           }
           distanceMatrixService = new google.maps.DistanceMatrixService();
           googleMapsLoaded = true;
           resolve();
-        } catch(e) {
-          reject(e);
-        }
+        } catch(e) { reject(e); }
       };
-
-      // Handler pentru eroare de autentificare
       window.gm_authFailure = function() {
         clearTimeout(timeoutId);
         googleMapsLoaded = false;
         mapsLoadingPromise = null;
-        reject(new Error('Cheia API e invalidă sau restricționată. Verifică: (1) cheia e corectă, (2) restricțiile Website includ acest domeniu, (3) Maps JavaScript API + Distance Matrix API sunt activate.'));
+        reject(new Error('Cheia API e invalidă sau restricționată.'));
       };
-
       const script = document.createElement('script');
-      // URL CORECT — fără libraries gol, cu callback oficial
       script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&callback=initGoogleMaps&v=weekly';
       script.async = true;
       script.defer = true;
       script.onerror = function() {
         clearTimeout(timeoutId);
         mapsLoadingPromise = null;
-        reject(new Error('Nu s-a putut încărca scriptul Google Maps. Verifică conexiunea la internet.'));
+        reject(new Error('Nu s-a putut încărca scriptul Google Maps.'));
       };
       document.head.appendChild(script);
     });
-
     return mapsLoadingPromise;
   }
 
@@ -368,15 +429,9 @@
         unitSystem: google.maps.UnitSystem.METRIC
       };
       distanceMatrixService.getDistanceMatrix(request, (response, status) => {
-        if (status !== 'OK') {
-          reject(new Error('Status request: ' + status));
-          return;
-        }
+        if (status !== 'OK') { reject(new Error('Status request: ' + status)); return; }
         const element = response.rows[0].elements[0];
-        if (element.status !== 'OK') {
-          reject(new Error('Status element: ' + element.status));
-          return;
-        }
+        if (element.status !== 'OK') { reject(new Error('Status element: ' + element.status)); return; }
         const durationSec = element.duration_in_traffic ? element.duration_in_traffic.value : element.duration.value;
         resolve({
           durationHours: durationSec / 3600,
@@ -387,19 +442,24 @@
   }
 
   async function recalculateDestination(destId) {
-    const dest = DESTINATIONS.find(d => d.id === destId);
+    const dest = getAllDestinations().find(d => d.id === destId);
+    if (!dest) return;
     const trip = state.trips[destId];
     if (!trip || trip.confirmed) return;
-
     trip.previousTransit = trip.transitHours;
     trip.lastError = null;
-
     try {
       if (state.settings.mode === 'live' && googleMapsLoaded && state.settings.apiKey) {
         const result = await fetchRealTime(dest);
         let transitRaw = result.durationHours * TRUCK_FACTORS[trip.truckType];
         if (transitRaw > 4.5) transitRaw += 0.75;
+        if (dest.international) {
+          transitRaw += (state.settings.borderBufferMin / 60);
+        }
         trip.transitHours = transitRaw;
+        if (dest.isVariable) {
+          trip.distanceKm = Math.round(result.distanceKm);
+        }
       } else {
         const base = dest.fallbackTransit;
         const truckMultiplier = TRUCK_FACTORS[trip.truckType] / TRUCK_FACTORS['14p'];
@@ -409,21 +469,22 @@
       trip.lastCalc = new Date();
     } catch(e) {
       trip.lastError = e.message;
-      console.error('Recalc error for ' + destId, e);
+      console.error('Recalc error ' + destId, e);
     }
     saveState();
     render();
   }
 
   async function recalculateAll() {
-    for (const d of DESTINATIONS) {
+    for (const d of getAllDestinations()) {
       await recalculateDestination(d.id);
     }
   }
 
   function renderCard(dest) {
     const s = state.trips[dest.id];
-    const arrival = parseTime(s.arrivalTime);
+    if (!s) return '';
+    const arrival = parseTimeWithDay(s.arrivalTime, s.arrivalDay || 0);
     const bufferMs = state.settings.bufferMin * 60000;
     const departure = new Date(arrival.getTime() - s.transitHours * 3600000 - bufferMs);
     const now = new Date();
@@ -440,154 +501,144 @@
       const eta = s.estimatedArrival;
       const isLate = eta && now > eta;
       const remaining = eta ? (eta - now) / 3600000 : 0;
-      mainContent = `
-        <div style="padding: 14px; background: ${colors.bg}; border-radius: var(--radius-md); margin-bottom: 12px;">
-          <div style="font-size: 11px; font-weight: 500; color: ${colors.accent}; margin-bottom: 6px;">
-            ▶ PLECAT la ${formatTime(s.confirmedAt)}
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
-            <span style="color: var(--text-secondary);">ETA:</span>
-            <span style="font-weight: 500; color: ${isLate ? '#A32D2D' : colors.accent};">${formatTime(eta)}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px;">
-            <span style="color: var(--text-secondary);">${isLate ? 'Depășit cu:' : 'Timp rămas:'}</span>
-            <span style="font-weight: 500; ${isLate ? 'color: #A32D2D' : ''}">${formatDur(Math.abs(remaining))}</span>
-          </div>
-        </div>
-        <button class="success" onclick="confirmArrival('${dest.id}')" style="width: 100%; padding: 10px; font-size: 14px; margin-bottom: 6px;">
-          🏁 Confirmă SOSIREA
-        </button>
-        <button onclick="cancelDeparture('${dest.id}')" style="width: 100%; font-size: 12px; color: var(--text-secondary);">
-          Anulează plecarea (eroare)
-        </button>
-      `;
+      mainContent = '<div style="padding: 14px; background: ' + colors.bg + '; border-radius: var(--radius-md); margin-bottom: 12px;">' +
+        '<div style="font-size: 11px; font-weight: 500; color: ' + colors.accent + '; margin-bottom: 6px;">▶ PLECAT la ' + formatTime(s.confirmedAt) + '</div>' +
+        '<div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;"><span style="color: var(--text-secondary);">ETA:</span><span style="font-weight: 500; color: ' + (isLate ? '#A32D2D' : colors.accent) + ';">' + formatTime(eta) + ' (' + dayLabel(eta) + ')</span></div>' +
+        '<div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: var(--text-secondary);">' + (isLate ? 'Depășit cu:' : 'Timp rămas:') + '</span><span style="font-weight: 500; ' + (isLate ? 'color: #A32D2D' : '') + '">' + formatDur(Math.abs(remaining)) + '</span></div>' +
+      '</div>' +
+      '<button class="success" onclick="confirmArrival(\'' + dest.id + '\')" style="width: 100%; padding: 10px; font-size: 14px; margin-bottom: 6px;">🏁 Confirmă SOSIREA</button>' +
+      '<button onclick="cancelDeparture(\'' + dest.id + '\')" style="width: 100%; font-size: 12px; color: var(--text-secondary);">Anulează plecarea (eroare)</button>';
     } else {
-      const heroContent = minUntil < 0
-        ? `
-          <div class="blink" style="font-size: 36px; font-weight: 500; color: ${colors.border}; letter-spacing: -0.5px;">DEPĂȘIT</div>
-          <div style="font-size: 15px; font-weight: 500; color: ${colors.accent}; margin-top: 4px;">cu ${formatDur(Math.abs(minUntil)/60)}</div>
-          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">era la ${formatTime(departure)}</div>
-        `
-        : `
-          <div style="font-size: 36px; font-weight: 500; color: ${colors.accent}; letter-spacing: -0.5px;">${formatTime(departure)}</div>
-          <div style="font-size: 13px; color: ${colors.text}; margin-top: 4px;">peste ${formatDur(minUntil/60)}</div>
-        `;
+      let heroContent;
+      if (minUntil < 0) {
+        heroContent = '<div class="blink" style="font-size: 36px; font-weight: 500; color: ' + colors.border + '; letter-spacing: -0.5px;">DEPĂȘIT</div>' +
+          '<div style="font-size: 15px; font-weight: 500; color: ' + colors.accent + '; margin-top: 4px;">cu ' + formatDur(Math.abs(minUntil)/60) + '</div>' +
+          '<div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">era la ' + formatTime(departure) + ' (' + dayLabel(departure) + ')</div>';
+      } else {
+        heroContent = '<div style="font-size: 36px; font-weight: 500; color: ' + colors.accent + '; letter-spacing: -0.5px;">' + formatTime(departure) + '</div>' +
+          '<div style="font-size: 12px; color: ' + colors.text + '; margin-top: 2px;">' + dayLabel(departure) + '</div>' +
+          '<div style="font-size: 13px; color: ' + colors.text + '; margin-top: 4px;">peste ' + formatDur(minUntil/60) + '</div>';
+      }
 
-      mainContent = `
-        <div style="text-align: center; padding: 14px; background: ${colors.bg}80; border-radius: var(--radius-md); margin-bottom: 12px;">
-          <div style="font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">ORA MAXIMĂ DE PLECARE</div>
-          ${heroContent}
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 10px;">
-          <div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);">
-            <div style="color: var(--text-secondary); font-size: 11px;">Timp tranzit</div>
-            <div style="font-weight: 500; display: flex; align-items: center; gap: 4px;">${formatDur(s.transitHours)} <span style="color: ${arrowColor}; font-size: 10px;">${arrowIcon}</span></div>
-          </div>
-          <div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);">
-            <div style="color: var(--text-secondary); font-size: 11px;">Ultimul calcul</div>
-            <div style="font-weight: 500;">${formatTime(s.lastCalc)}</div>
-          </div>
-        </div>
-        ${s.lastError ? `<div style="padding: 8px; background: #FCEBEB; border: 0.5px solid #A32D2D; border-radius: var(--radius-md); color: #501313; font-size: 12px; margin-bottom: 10px;">⚠ ${s.lastError}</div>` : ''}
-        <div style="margin-bottom: 8px;">
-          <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Ora dorită de sosire</label>
-          <input type="time" value="${s.arrivalTime}" data-dest="${dest.id}" class="arrival-input" style="width: 100%;">
-        </div>
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Tipologie camion</label>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;">
-            ${['8p', '14p', '32p'].map(t => `
-              <button data-dest="${dest.id}" data-truck="${t}" class="truck-btn" style="padding: 6px; font-size: 12px; font-weight: 500; ${s.truckType === t ? 'background: #191919; color: white; border-color: #191919;' : ''}">${t}</button>
-            `).join('')}
-          </div>
-        </div>
-        <button class="primary" onclick="confirmDeparture('${dest.id}')" ${minUntil < -60 ? 'disabled' : ''} style="width: 100%; padding: 10px; font-size: 14px;">
-          ▶ Confirmă PLECAREA
-        </button>
-      `;
+      let variableSelector = '';
+      if (dest.isVariable) {
+        variableSelector = '<div style="margin-bottom: 10px;">' +
+          '<label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Alege oraș destinație</label>' +
+          '<select id="variable-select" style="width: 100%;">' +
+          COUNTY_CAPITALS.map(c => '<option value="' + c.id + '"' + (state.settings.variableDestId === c.id ? ' selected' : '') + '>' + c.name + '</option>').join('') +
+          '</select></div>';
+      }
+
+      const errorDiv = s.lastError ? '<div style="padding: 8px; background: #FCEBEB; border: 0.5px solid #A32D2D; border-radius: var(--radius-md); color: #501313; font-size: 12px; margin-bottom: 10px;">⚠ ' + s.lastError + '</div>' : '';
+
+      const truckButtons = ['8p', '14p', '32p'].map(t =>
+        '<button data-dest="' + dest.id + '" data-truck="' + t + '" class="truck-btn" style="padding: 6px; font-size: 12px; font-weight: 500;' +
+        (s.truckType === t ? ' background: #191919; color: white; border-color: #191919;' : '') + '">' + t + '</button>'
+      ).join('');
+
+      mainContent = '<div style="text-align: center; padding: 14px; background: ' + colors.bg + '80; border-radius: var(--radius-md); margin-bottom: 12px;">' +
+        '<div style="font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">ORA MAXIMĂ DE PLECARE</div>' + heroContent + '</div>' +
+        '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 10px;">' +
+          '<div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);"><div style="color: var(--text-secondary); font-size: 11px;">Timp tranzit</div>' +
+          '<div style="font-weight: 500; display: flex; align-items: center; gap: 4px;">' + formatDur(s.transitHours) + ' <span style="color: ' + arrowColor + '; font-size: 10px;">' + arrowIcon + '</span></div></div>' +
+          '<div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);"><div style="color: var(--text-secondary); font-size: 11px;">Ultimul calcul</div>' +
+          '<div style="font-weight: 500;">' + formatTime(s.lastCalc) + '</div></div>' +
+        '</div>' +
+        errorDiv +
+        variableSelector +
+        '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">' +
+          '<div><label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Ora sosire</label>' +
+          '<input type="time" value="' + s.arrivalTime + '" id="time-' + dest.id + '" data-dest="' + dest.id + '" class="arrival-input" style="width: 100%;"></div>' +
+          '<div><label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Ziua sosirii</label>' +
+          '<select id="day-' + dest.id + '" data-dest="' + dest.id + '" class="day-select" style="width: 100%;">' +
+          '<option value="0"' + (s.arrivalDay === 0 ? ' selected' : '') + '>Azi</option>' +
+          '<option value="1"' + (s.arrivalDay === 1 ? ' selected' : '') + '>Mâine</option>' +
+          '<option value="2"' + (s.arrivalDay === 2 ? ' selected' : '') + '>Peste 2 zile</option>' +
+          '</select></div>' +
+        '</div>' +
+        '<div style="margin-bottom: 10px;"><label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Tipologie camion</label>' +
+        '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;">' + truckButtons + '</div></div>' +
+        '<button class="primary" onclick="confirmDeparture(\'' + dest.id + '\')"' + (minUntil < -60 ? ' disabled' : '') + ' style="width: 100%; padding: 10px; font-size: 14px;">▶ Confirmă PLECAREA</button>';
     }
 
-    return `
-      <div class="card">
-        <div style="background: ${colors.bg}; padding: 12px 16px; border-bottom: 0.5px solid ${colors.border}40;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-size: 16px; font-weight: 500;">${dest.name}</div>
-            <span class="badge" style="background: ${colors.border}15; color: ${colors.accent};">${status.label}</span>
-          </div>
-          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${dest.km} km · ${TRUCK_LABELS[s.truckType]}</div>
-        </div>
-        <div style="padding: 14px;">
-          ${mainContent}
-        </div>
-      </div>
-    `;
+    const kmValue = dest.isVariable && s.distanceKm ? s.distanceKm : dest.km;
+    const kmDisplay = kmValue ? kmValue + ' km · ' : '';
+    const intFlag = dest.international ? '🇧🇬 ' : dest.isVariable ? '📍 ' : '';
+
+    return '<div class="card">' +
+      '<div style="background: ' + colors.bg + '; padding: 12px 16px; border-bottom: 0.5px solid ' + colors.border + '40;">' +
+        '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+          '<div style="font-size: 16px; font-weight: 500;">' + intFlag + dest.name + '</div>' +
+          '<span class="badge" style="background: ' + colors.border + '15; color: ' + colors.accent + ';">' + status.label + '</span>' +
+        '</div>' +
+        '<div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">' + kmDisplay + TRUCK_LABELS[s.truckType] + '</div>' +
+      '</div>' +
+      '<div style="padding: 14px;">' + mainContent + '</div>' +
+    '</div>';
   }
 
   function renderHistory() {
     const content = document.getElementById('history-content');
     if (state.history.length === 0) {
-      content.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Nu există curse finalizate încă.</p>';
+      content.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Nu există curse finalizate.</p>';
       return;
     }
-
     const rows = state.history.map(h => {
       const deltaClass = Math.abs(h.deltaMin) <= 5 ? '#3B6D11' : Math.abs(h.deltaMin) <= 20 ? '#854F0B' : '#A32D2D';
-      return `
-        <tr style="border-bottom: 0.5px solid var(--border);">
-          <td style="padding: 8px;">${h.date}</td>
-          <td style="padding: 8px; font-weight: 500;">${h.destination}</td>
-          <td style="padding: 8px; text-align: center;">${h.truckType}</td>
-          <td style="padding: 8px; text-align: center;">${formatTime(new Date(h.confirmedAt))}</td>
-          <td style="padding: 8px; text-align: center;">${formatTime(new Date(h.estimatedArrival))}</td>
-          <td style="padding: 8px; text-align: center; font-weight: 500;">${formatTime(new Date(h.actualArrival))}</td>
-          <td style="padding: 8px; text-align: center; font-weight: 500; color: ${deltaClass};">${h.deltaMin > 0 ? '+' : ''}${h.deltaMin} min</td>
-        </tr>
-      `;
+      return '<tr style="border-bottom: 0.5px solid var(--border);">' +
+        '<td style="padding: 8px;">' + h.date + '</td>' +
+        '<td style="padding: 8px; font-weight: 500;">' + h.destination + '</td>' +
+        '<td style="padding: 8px; text-align: center;">' + h.truckType + '</td>' +
+        '<td style="padding: 8px; text-align: center;">' + formatTime(new Date(h.confirmedAt)) + '</td>' +
+        '<td style="padding: 8px; text-align: center;">' + formatTime(new Date(h.estimatedArrival)) + '</td>' +
+        '<td style="padding: 8px; text-align: center; font-weight: 500;">' + formatTime(new Date(h.actualArrival)) + '</td>' +
+        '<td style="padding: 8px; text-align: center; font-weight: 500; color: ' + deltaClass + ';">' + (h.deltaMin > 0 ? '+' : '') + h.deltaMin + ' min</td>' +
+      '</tr>';
     }).join('');
-
     const avgDelta = Math.round(state.history.reduce((s, h) => s + h.deltaMin, 0) / state.history.length);
     const onTimePct = Math.round(state.history.filter(h => Math.abs(h.deltaMin) <= 5).length / state.history.length * 100);
     const latePct = Math.round(state.history.filter(h => h.deltaMin > 20).length / state.history.length * 100);
-
-    content.innerHTML = `
-      <div style="overflow-x: auto;">
-        <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
-          <thead style="background: var(--bg-secondary); border-bottom: 0.5px solid var(--border);">
-            <tr>
-              <th style="padding: 8px; text-align: left;">Data</th>
-              <th style="padding: 8px; text-align: left;">Destinație</th>
-              <th style="padding: 8px; text-align: center;">Camion</th>
-              <th style="padding: 8px; text-align: center;">Plecare</th>
-              <th style="padding: 8px; text-align: center;">ETA</th>
-              <th style="padding: 8px; text-align: center;">Sosire reală</th>
-              <th style="padding: 8px; text-align: center;">Delta</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-      ${state.history.length >= 3 ? `
-        <div style="margin-top: 1rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md);">
-          <strong style="font-size: 13px;">Statistici:</strong>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 8px;">
-            <div><div style="font-size: 11px; color: var(--text-secondary);">Delta mediu</div><div style="font-weight: 500; font-size: 18px;">${avgDelta} min</div></div>
-            <div><div style="font-size: 11px; color: var(--text-secondary);">La timp (≤5 min)</div><div style="font-weight: 500; font-size: 18px; color: #3B6D11;">${onTimePct}%</div></div>
-            <div><div style="font-size: 11px; color: var(--text-secondary);">Întârzieri (&gt;20 min)</div><div style="font-weight: 500; font-size: 18px; color: #A32D2D;">${latePct}%</div></div>
-          </div>
-        </div>
-      ` : ''}
-    `;
+    content.innerHTML =
+      '<div style="overflow-x: auto;"><table style="width: 100%; font-size: 13px; border-collapse: collapse;">' +
+      '<thead style="background: var(--bg-secondary); border-bottom: 0.5px solid var(--border);"><tr>' +
+      '<th style="padding: 8px; text-align: left;">Data</th>' +
+      '<th style="padding: 8px; text-align: left;">Destinație</th>' +
+      '<th style="padding: 8px; text-align: center;">Camion</th>' +
+      '<th style="padding: 8px; text-align: center;">Plecare</th>' +
+      '<th style="padding: 8px; text-align: center;">ETA</th>' +
+      '<th style="padding: 8px; text-align: center;">Sosire reală</th>' +
+      '<th style="padding: 8px; text-align: center;">Delta</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (state.history.length >= 3 ?
+        '<div style="margin-top: 1rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md);"><strong style="font-size: 13px;">Statistici:</strong>' +
+        '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 8px;">' +
+        '<div><div style="font-size: 11px; color: var(--text-secondary);">Delta mediu</div><div style="font-weight: 500; font-size: 18px;">' + avgDelta + ' min</div></div>' +
+        '<div><div style="font-size: 11px; color: var(--text-secondary);">La timp (≤5 min)</div><div style="font-weight: 500; font-size: 18px; color: #3B6D11;">' + onTimePct + '%</div></div>' +
+        '<div><div style="font-size: 11px; color: var(--text-secondary);">Întârzieri (&gt;20 min)</div><div style="font-weight: 500; font-size: 18px; color: #A32D2D;">' + latePct + '%</div></div>' +
+        '</div></div>' : '');
   }
 
   function render() {
+    const activeElement = document.activeElement;
+    const activeId = activeElement ? activeElement.id : null;
+    let activeSelection = null;
+    try { if (activeElement && activeElement.selectionStart !== undefined && activeElement.selectionStart !== null) activeSelection = activeElement.selectionStart; } catch(e) {}
+
     const grid = document.getElementById('cards-grid');
-    grid.innerHTML = DESTINATIONS.map(renderCard).join('');
+    grid.innerHTML = getAllDestinations().map(renderCard).join('');
 
     document.querySelectorAll('.arrival-input').forEach(input => {
       input.addEventListener('change', e => {
-        state.trips[e.target.dataset.dest].arrivalTime = e.target.value;
+        const destId = e.target.dataset.dest;
+        state.trips[destId].arrivalTime = e.target.value;
         saveState();
-        render();
+      });
+    });
+    document.querySelectorAll('.day-select').forEach(sel => {
+      sel.addEventListener('change', e => {
+        const destId = e.target.dataset.dest;
+        state.trips[destId].arrivalDay = parseInt(e.target.value);
+        saveState();
       });
     });
     document.querySelectorAll('.truck-btn').forEach(btn => {
@@ -599,6 +650,30 @@
         recalculateDestination(destId);
       });
     });
+    const varSelect = document.getElementById('variable-select');
+    if (varSelect) {
+      varSelect.addEventListener('change', e => {
+        state.settings.variableDestId = e.target.value;
+        state.trips['variable'].transitHours = 5.0;
+        state.trips['variable'].previousTransit = 5.0;
+        delete state.trips['variable'].distanceKm;
+        saveState();
+        render();
+        recalculateDestination('variable');
+      });
+    }
+
+    if (activeId) {
+      const newActive = document.getElementById(activeId);
+      if (newActive && newActive !== document.activeElement) {
+        try {
+          newActive.focus();
+          if (activeSelection !== null && newActive.setSelectionRange) {
+            newActive.setSelectionRange(activeSelection, activeSelection);
+          }
+        } catch(e) {}
+      }
+    }
 
     const now = new Date();
     document.getElementById('now-display').textContent =
@@ -608,16 +683,13 @@
     const badge = document.getElementById('api-badge');
     if (state.settings.mode === 'live' && googleMapsLoaded) {
       badge.textContent = '● LIVE · Google Maps';
-      badge.style.background = '#EAF3DE';
-      badge.style.color = '#27500A';
+      badge.style.background = '#EAF3DE'; badge.style.color = '#27500A';
     } else if (state.settings.mode === 'live' && !googleMapsLoaded) {
-      badge.textContent = '⚠ LIVE eroare - verifică cheia';
-      badge.style.background = '#FCEBEB';
-      badge.style.color = '#501313';
+      badge.textContent = '⚠ LIVE eroare';
+      badge.style.background = '#FCEBEB'; badge.style.color = '#501313';
     } else {
       badge.textContent = '○ DEMO (simulat)';
-      badge.style.background = '#FAEEDA';
-      badge.style.color = '#633806';
+      badge.style.background = '#FAEEDA'; badge.style.color = '#633806';
     }
 
     if (document.getElementById('history-panel').style.display !== 'none') {
@@ -637,11 +709,10 @@
 
   window.confirmArrival = function(destId) {
     const trip = state.trips[destId];
-    const dest = DESTINATIONS.find(d => d.id === destId);
+    const dest = getAllDestinations().find(d => d.id === destId);
     const actualArrival = new Date();
     const estimated = trip.estimatedArrival;
     const deltaMin = Math.round((actualArrival - estimated) / 60000);
-
     state.history.unshift({
       id: Date.now(),
       destination: dest.name,
@@ -655,18 +726,16 @@
       transitHours: trip.transitHours
     });
     state.history = state.history.slice(0, 100);
-
     trip.confirmed = false;
     trip.confirmedAt = null;
     trip.estimatedArrival = null;
-    trip.arrivalTime = dest.defaultArrival;
     saveState();
     render();
     recalculateDestination(destId);
   };
 
   window.cancelDeparture = function(destId) {
-    if (!confirm('Anulezi plecarea? Datele nu se salvează în istoric.')) return;
+    if (!confirm('Anulezi plecarea?')) return;
     const trip = state.trips[destId];
     trip.confirmed = false;
     trip.confirmedAt = null;
@@ -681,31 +750,27 @@
     document.getElementById('api-key-input').value = state.settings.apiKey;
     document.getElementById('mode-select').value = state.settings.mode;
     document.getElementById('buffer-input').value = state.settings.bufferMin;
+    document.getElementById('border-buffer-input').value = state.settings.borderBufferMin;
     document.getElementById('interval-select').value = state.settings.intervalMin;
     document.getElementById('history-panel').style.display = 'none';
   });
-
   document.getElementById('close-settings').addEventListener('click', () => {
     document.getElementById('settings-panel').style.display = 'none';
   });
-
   document.getElementById('save-settings').addEventListener('click', async () => {
     const newApiKey = document.getElementById('api-key-input').value.trim();
     const newMode = document.getElementById('mode-select').value;
     const newBuffer = parseInt(document.getElementById('buffer-input').value) || 20;
+    const newBorderBuffer = parseInt(document.getElementById('border-buffer-input').value) || 30;
     const newInterval = parseInt(document.getElementById('interval-select').value);
-
     state.settings.apiKey = newApiKey;
     state.settings.mode = newMode;
     state.settings.bufferMin = newBuffer;
+    state.settings.borderBufferMin = newBorderBuffer;
     state.settings.intervalMin = newInterval;
-
     if (newMode === 'live' && newApiKey && !googleMapsLoaded) {
-      try {
-        await loadGoogleMaps(newApiKey);
-      } catch(e) {
-        alert('Eroare la încărcare Google Maps: ' + e.message);
-      }
+      try { await loadGoogleMaps(newApiKey); }
+      catch(e) { alert('Eroare: ' + e.message); }
     }
     setupInterval();
     saveState();
@@ -713,45 +778,35 @@
     recalculateAll();
     document.getElementById('settings-panel').style.display = 'none';
   });
-
   document.getElementById('test-api').addEventListener('click', async () => {
     const apiKey = document.getElementById('api-key-input').value.trim();
     const resultDiv = document.getElementById('test-result');
-    if (!apiKey) {
-      resultDiv.innerHTML = '<span style="color: #A32D2D;">⚠ Introduci cheia întâi</span>';
-      return;
-    }
+    if (!apiKey) { resultDiv.innerHTML = '<span style="color: #A32D2D;">⚠ Introduci cheia întâi</span>'; return; }
     resultDiv.innerHTML = '<span class="pulse" style="color: var(--text-secondary);">Testez cheia (max 15 sec)...</span>';
     try {
       await loadGoogleMaps(apiKey);
-      const result = await fetchRealTime(DESTINATIONS[0]);
+      const result = await fetchRealTime(FIXED_DESTINATIONS[0]);
       resultDiv.innerHTML = '<span style="color: #3B6D11;">✓ Cheia funcționează! Test Cluj: ' + formatDur(result.durationHours) + ' (' + Math.round(result.distanceKm) + ' km)</span>';
     } catch(e) {
       resultDiv.innerHTML = '<span style="color: #A32D2D;">✗ Eroare: ' + e.message + '</span>';
     }
   });
-
   document.getElementById('history-btn').addEventListener('click', () => {
     const panel = document.getElementById('history-panel');
     panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
     document.getElementById('settings-panel').style.display = 'none';
     renderHistory();
   });
-
   document.getElementById('close-history').addEventListener('click', () => {
     document.getElementById('history-panel').style.display = 'none';
   });
-
   document.getElementById('clear-history').addEventListener('click', () => {
     if (!confirm('Ștergi tot istoricul?')) return;
     state.history = [];
     saveState();
     renderHistory();
   });
-
-  document.getElementById('recalc-btn').addEventListener('click', () => {
-    recalculateAll();
-  });
+  document.getElementById('recalc-btn').addEventListener('click', () => { recalculateAll(); });
 
   function setupInterval() {
     if (recalcInterval) clearInterval(recalcInterval);
@@ -763,20 +818,12 @@
   async function init() {
     render();
     setInterval(render, 1000);
-
     if (state.settings.mode === 'live' && state.settings.apiKey) {
-      try {
-        await loadGoogleMaps(state.settings.apiKey);
-        render();
-      } catch(e) {
-        console.error('Init Google Maps failed', e);
-      }
+      try { await loadGoogleMaps(state.settings.apiKey); render(); }
+      catch(e) { console.error('Init Google Maps failed', e); }
     }
-
     setupInterval();
-    if (state.settings.mode === 'live') {
-      recalculateAll();
-    }
+    if (state.settings.mode === 'live') { recalculateAll(); }
   }
 
   init();
