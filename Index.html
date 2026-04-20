@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispecerat Tranzit Joița</title>
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4ef;
+    --bg-tertiary: #faf9f5;
+    --text-primary: #191919;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --border: rgba(0,0,0,0.15);
+    --border-strong: rgba(0,0,0,0.3);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #2c2c2a;
+      --bg-secondary: #1f1f1e;
+      --bg-tertiary: #191918;
+      --text-primary: #f5f4ef;
+      --text-secondary: #b4b2a9;
+      --text-tertiary: #888780;
+      --border: rgba(255,255,255,0.15);
+      --border-strong: rgba(255,255,255,0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 1.5rem;
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+  input, select, button {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+  }
+  input:focus, select:focus {
+    outline: 2px solid rgba(55, 138, 221, 0.4);
+    outline-offset: -1px;
+  }
+  button {
+    cursor: pointer;
+    border: 0.5px solid var(--border-strong);
+    background: transparent;
+    transition: background 0.15s;
+  }
+  button:hover { background: var(--bg-secondary); }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: #378ADD;
+    color: white;
+    border-color: #185FA5;
+    font-weight: 500;
+  }
+  button.primary:hover { background: #185FA5; }
+  button.success {
+    background: #3B6D11;
+    color: white;
+    border-color: #27500A;
+    font-weight: 500;
+  }
+  button.success:hover { background: #27500A; }
+  button.danger {
+    background: #A32D2D;
+    color: white;
+    border-color: #791F1F;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: var(--radius-md);
+  }
+  .card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+  }
+  .pulse { animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .blink { animation: blink 1s ease-in-out infinite; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+<h2 class="sr-only">Dispecerat tranzit Joița către Cluj, Timișoara, Iași cu Google Maps live</h2>
+
+<div class="container">
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1>Dispecerat tranzit Joița</h1>
+      <p id="now-display" style="font-size: 13px; color: var(--text-secondary); margin: 0;">—</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <span id="api-badge" class="badge" style="background: #FAEEDA; color: #633806;">⚠ Nu e configurat API-ul</span>
+      <button id="settings-btn">⚙ Setări</button>
+      <button id="history-btn">📋 Istoric</button>
+      <button id="recalc-btn" class="primary">↻ Recalculează</button>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div id="settings-panel" class="card" style="display: none; padding: 1.25rem; margin-bottom: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="margin: 0;">Setări aplicație</h2>
+      <button id="close-settings">✕</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+      <div>
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Cheie Google Maps API</label>
+        <input type="password" id="api-key-input" placeholder="AIzaSy..." style="width: 100%;">
+        <p style="font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0;">Se salvează doar în browserul tău, nu se trimite nicăieri</p>
+      </div>
+      <div>
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Mod de date</label>
+        <select id="mode-select" style="width: 100%;">
+          <option value="demo">DEMO (simulare, fără cheie)</option>
+          <option value="live">LIVE (Google Maps real)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Buffer siguranță (minute)</label>
+        <input type="number" id="buffer-input" value="20" min="0" max="120" style="width: 100%;">
+      </div>
+      <div>
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Recalculare automată</label>
+        <select id="interval-select" style="width: 100%;">
+          <option value="15">La 15 minute</option>
+          <option value="30" selected>La 30 minute</option>
+          <option value="60">La 60 minute</option>
+          <option value="0">Dezactivat (doar manual)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 1rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary);">
+      <strong style="color: var(--text-primary);">Factori corecție camion aplicați automat:</strong>
+      8p ≤3,5t: ×1.05 (fără limitator) · 14p &gt;3,5t: ×1.18 (limitator UE 90 km/h) · 32p TIR: ×1.20 (limitator + pante)<br>
+      Pauza 45 min (Reg. UE 561/2006) se adaugă automat dacă timp condus &gt; 4h30.
+    </div>
+    <div style="margin-top: 1rem; display: flex; gap: 8px;">
+      <button id="save-settings" class="success">💾 Salvează setările</button>
+      <button id="test-api">🧪 Testează cheia API</button>
+    </div>
+    <div id="test-result" style="margin-top: 10px; font-size: 13px;"></div>
+  </div>
+
+  <!-- History panel -->
+  <div id="history-panel" class="card" style="display: none; padding: 1.25rem; margin-bottom: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="margin: 0;">Istoric curse</h2>
+      <div style="display: flex; gap: 8px;">
+        <button id="clear-history" class="danger">Șterge tot</button>
+        <button id="close-history">✕</button>
+      </div>
+    </div>
+    <div id="history-content"></div>
+  </div>
+
+  <!-- Main cards grid -->
+  <div id="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;"></div>
+
+  <div style="margin-top: 1.5rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 11px; color: var(--text-secondary); text-align: center;">
+    Date salvate local (localStorage) · Google Maps Distance Matrix API cu <code>departure_time=now, traffic_model=bestguess</code> · Factor camion conform OUG 195/2002 + Dir. 92/6/CEE
+  </div>
+</div>
+
+<script>
+(function() {
+  // === CONFIGURARE ===
+  const DESTINATIONS = [
+    { id: 'cluj',      name: 'Cluj-Napoca', lat: 46.7712, lng: 23.6236, defaultArrival: '07:00', fallbackTransit: 7.10, km: 537 },
+    { id: 'timisoara', name: 'Timișoara',   lat: 45.7489, lng: 21.2087, defaultArrival: '08:00', fallbackTransit: 7.30, km: 560 },
+    { id: 'iasi',      name: 'Iași',        lat: 47.1585, lng: 27.6014, defaultArrival: '09:00', fallbackTransit: 6.26, km: 450 }
+  ];
+  const ORIGIN = { lat: 44.5106, lng: 25.8850, name: 'Joița, Giurgiu' };
+  const TRUCK_FACTORS = { '8p': 1.05, '14p': 1.18, '32p': 1.20 };
+  const TRUCK_LABELS = { '8p': 'Camion 8 paleți (≤3,5t)', '14p': 'Camion 14 paleți', '32p': 'TIR 32 paleți' };
+  const STORAGE_KEY = 'dispecerat_tranzit_v1';
+
+  // === STATE ===
+  let state = loadState();
+  let googleMapsLoaded = false;
+  let distanceMatrixService = null;
+  let recalcInterval = null;
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Revive dates
+        if (parsed.trips) {
+          Object.keys(parsed.trips).forEach(k => {
+            if (parsed.trips[k].lastCalc) parsed.trips[k].lastCalc = new Date(parsed.trips[k].lastCalc);
+            if (parsed.trips[k].confirmedAt) parsed.trips[k].confirmedAt = new Date(parsed.trips[k].confirmedAt);
+            if (parsed.trips[k].estimatedArrival) parsed.trips[k].estimatedArrival = new Date(parsed.trips[k].estimatedArrival);
+          });
+        }
+        return parsed;
+      }
+    } catch(e) { console.error('State load error', e); }
+    return createDefaultState();
+  }
+
+  function createDefaultState() {
+    const s = {
+      trips: {},
+      settings: { apiKey: '', mode: 'demo', bufferMin: 20, intervalMin: 30 },
+      history: []
+    };
+    DESTINATIONS.forEach(d => {
+      s.trips[d.id] = {
+        arrivalTime: d.defaultArrival,
+        truckType: '14p',
+        transitHours: d.fallbackTransit,
+        previousTransit: d.fallbackTransit,
+        lastCalc: null,
+        confirmed: false,
+        confirmedAt: null,
+        estimatedArrival: null,
+        lastError: null
+      };
+    });
+    return s;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e) { console.error('State save error', e); }
+  }
+
+  // === UTILITIES ===
+  function formatDur(hours) {
+    const abs = Math.abs(hours);
+    const h = Math.floor(abs);
+    const m = Math.round((abs - h) * 60);
+    if (m === 60) return (h+1) + 'h 00m';
+    return h + 'h ' + String(m).padStart(2,'0') + 'm';
+  }
+
+  function formatTime(d) {
+    if (!d) return '—';
+    const dt = d instanceof Date ? d : new Date(d);
+    return String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+  }
+
+  function parseTime(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    if (d < new Date()) d.setDate(d.getDate() + 1);
+    return d;
+  }
+
+  function getStatus(minUntil, confirmed) {
+    if (confirmed) return { label: 'ÎN TRANZIT', ramp: 'blue' };
+    if (minUntil < 0) return { label: 'DEPĂȘIT', ramp: 'red' };
+    if (minUntil < 15) return { label: 'URGENT', ramp: 'coral' };
+    if (minUntil < 60) return { label: 'ATENȚIE', ramp: 'amber' };
+    return { label: 'CONFORTABIL', ramp: 'green' };
+  }
+
+  const rampColors = {
+    red:    { bg: '#FCEBEB', border: '#A32D2D', text: '#501313', accent: '#791F1F' },
+    coral:  { bg: '#FAECE7', border: '#993C1D', text: '#4A1B0C', accent: '#712B13' },
+    amber:  { bg: '#FAEEDA', border: '#854F0B', text: '#412402', accent: '#633806' },
+    green:  { bg: '#EAF3DE', border: '#3B6D11', text: '#173404', accent: '#27500A' },
+    blue:   { bg: '#E6F1FB', border: '#185FA5', text: '#042C53', accent: '#0C447C' }
+  };
+
+  // === GOOGLE MAPS INTEGRATION ===
+  function loadGoogleMaps(apiKey) {
+    return new Promise((resolve, reject) => {
+      if (window.google && window.google.maps) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + apiKey + '&libraries=&loading=async';
+      script.async = true;
+      script.onload = () => {
+        googleMapsLoaded = true;
+        distanceMatrixService = new google.maps.DistanceMatrixService();
+        resolve();
+      };
+      script.onerror = () => reject(new Error('Failed to load Google Maps'));
+      window.gm_authFailure = () => {
+        googleMapsLoaded = false;
+        reject(new Error('API key invalid or restricted'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function fetchRealTime(dest) {
+    if (!distanceMatrixService) throw new Error('Google Maps nu e încărcat');
+    return new Promise((resolve, reject) => {
+      const request = {
+        origins: [{ lat: ORIGIN.lat, lng: ORIGIN.lng }],
+        destinations: [{ lat: dest.lat, lng: dest.lng }],
+        travelMode: google.maps.TravelMode.DRIVING,
+        drivingOptions: {
+          departureTime: new Date(),
+          trafficModel: google.maps.TrafficModel.BEST_GUESS
+        },
+        unitSystem: google.maps.UnitSystem.METRIC
+      };
+      distanceMatrixService.getDistanceMatrix(request, (response, status) => {
+        if (status !== 'OK') {
+          reject(new Error('Status: ' + status));
+          return;
+        }
+        const element = response.rows[0].elements[0];
+        if (element.status !== 'OK') {
+          reject(new Error('Element status: ' + element.status));
+          return;
+        }
+        const durationSec = element.duration_in_traffic ? element.duration_in_traffic.value : element.duration.value;
+        resolve({
+          durationHours: durationSec / 3600,
+          distanceKm: element.distance.value / 1000
+        });
+      });
+    });
+  }
+
+  async function recalculateDestination(destId) {
+    const dest = DESTINATIONS.find(d => d.id === destId);
+    const trip = state.trips[destId];
+    if (!trip || trip.confirmed) return;
+
+    trip.previousTransit = trip.transitHours;
+    trip.lastError = null;
+
+    try {
+      if (state.settings.mode === 'live' && googleMapsLoaded && state.settings.apiKey) {
+        const result = await fetchRealTime(dest);
+        let transitRaw = result.durationHours * TRUCK_FACTORS[trip.truckType];
+        // Adaugă pauză obligatorie UE 561 dacă > 4h30
+        if (transitRaw > 4.5) transitRaw += 0.75;
+        trip.transitHours = transitRaw;
+      } else {
+        // DEMO: fallback + variație ±15%
+        const base = dest.fallbackTransit;
+        const truckMultiplier = TRUCK_FACTORS[trip.truckType] / TRUCK_FACTORS['14p'];
+        const variation = (Math.random() - 0.5) * 0.3 * base;
+        trip.transitHours = (base + variation) * truckMultiplier;
+      }
+      trip.lastCalc = new Date();
+    } catch(e) {
+      trip.lastError = e.message;
+      console.error('Recalc error for ' + destId, e);
+    }
+    saveState();
+    render();
+  }
+
+  async function recalculateAll() {
+    for (const d of DESTINATIONS) {
+      await recalculateDestination(d.id);
+    }
+  }
+
+  // === RENDER ===
+  function renderCard(dest) {
+    const s = state.trips[dest.id];
+    const arrival = parseTime(s.arrivalTime);
+    const bufferMs = state.settings.bufferMin * 60000;
+    const departure = new Date(arrival.getTime() - s.transitHours * 3600000 - bufferMs);
+    const now = new Date();
+    const minUntil = (departure - now) / 60000;
+    const status = getStatus(minUntil, s.confirmed);
+    const colors = rampColors[status.ramp];
+    const delta = s.transitHours - s.previousTransit;
+    const arrowIcon = Math.abs(delta) > 0.05 ? (delta > 0 ? '▲' : '▼') : '→';
+    const arrowColor = Math.abs(delta) > 0.05 ? (delta > 0 ? '#A32D2D' : '#3B6D11') : 'var(--text-tertiary)';
+
+    let mainContent;
+
+    if (s.confirmed) {
+      const eta = s.estimatedArrival;
+      const isLate = eta && now > eta;
+      const remaining = eta ? (eta - now) / 3600000 : 0;
+      mainContent = `
+        <div style="padding: 14px; background: ${colors.bg}; border-radius: var(--radius-md); margin-bottom: 12px;">
+          <div style="font-size: 11px; font-weight: 500; color: ${colors.accent}; margin-bottom: 6px;">
+            ▶ PLECAT la ${formatTime(s.confirmedAt)}
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <span style="color: var(--text-secondary);">ETA:</span>
+            <span style="font-weight: 500; color: ${isLate ? '#A32D2D' : colors.accent};">${formatTime(eta)}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px;">
+            <span style="color: var(--text-secondary);">${isLate ? 'Depășit cu:' : 'Timp rămas:'}</span>
+            <span style="font-weight: 500; ${isLate ? 'color: #A32D2D' : ''}">${formatDur(Math.abs(remaining))}</span>
+          </div>
+        </div>
+        <button class="success" onclick="confirmArrival('${dest.id}')" style="width: 100%; padding: 10px; font-size: 14px; margin-bottom: 6px;">
+          🏁 Confirmă SOSIREA
+        </button>
+        <button onclick="cancelDeparture('${dest.id}')" style="width: 100%; font-size: 12px; color: var(--text-secondary);">
+          Anulează plecarea (eroare)
+        </button>
+      `;
+    } else {
+      const heroContent = minUntil < 0
+        ? `
+          <div class="blink" style="font-size: 36px; font-weight: 500; color: ${colors.border}; letter-spacing: -0.5px;">DEPĂȘIT</div>
+          <div style="font-size: 15px; font-weight: 500; color: ${colors.accent}; margin-top: 4px;">cu ${formatDur(Math.abs(minUntil)/60)}</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">era la ${formatTime(departure)}</div>
+        `
+        : `
+          <div style="font-size: 36px; font-weight: 500; color: ${colors.accent}; letter-spacing: -0.5px;">${formatTime(departure)}</div>
+          <div style="font-size: 13px; color: ${colors.text}; margin-top: 4px;">peste ${formatDur(minUntil/60)}</div>
+        `;
+
+      mainContent = `
+        <div style="text-align: center; padding: 14px; background: ${colors.bg}80; border-radius: var(--radius-md); margin-bottom: 12px;">
+          <div style="font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">ORA MAXIMĂ DE PLECARE</div>
+          ${heroContent}
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 10px;">
+          <div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);">
+            <div style="color: var(--text-secondary); font-size: 11px;">Timp tranzit</div>
+            <div style="font-weight: 500; display: flex; align-items: center; gap: 4px;">${formatDur(s.transitHours)} <span style="color: ${arrowColor}; font-size: 10px;">${arrowIcon}</span></div>
+          </div>
+          <div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);">
+            <div style="color: var(--text-secondary); font-size: 11px;">Ultimul calcul</div>
+            <div style="font-weight: 500;">${formatTime(s.lastCalc)}</div>
+          </div>
+        </div>
+        ${s.lastError ? `<div style="padding: 8px; background: #FCEBEB; border: 0.5px solid #A32D2D; border-radius: var(--radius-md); color: #501313; font-size: 12px; margin-bottom: 10px;">⚠ ${s.lastError}</div>` : ''}
+        <div style="margin-bottom: 8px;">
+          <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Ora dorită de sosire</label>
+          <input type="time" value="${s.arrivalTime}" data-dest="${dest.id}" class="arrival-input" style="width: 100%;">
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Tipologie camion</label>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;">
+            ${['8p', '14p', '32p'].map(t => `
+              <button data-dest="${dest.id}" data-truck="${t}" class="truck-btn" style="padding: 6px; font-size: 12px; font-weight: 500; ${s.truckType === t ? 'background: #191919; color: white; border-color: #191919;' : ''}">${t}</button>
+            `).join('')}
+          </div>
+        </div>
+        <button class="primary" onclick="confirmDeparture('${dest.id}')" ${minUntil < -60 ? 'disabled' : ''} style="width: 100%; padding: 10px; font-size: 14px;">
+          ▶ Confirmă PLECAREA
+        </button>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <div style="background: ${colors.bg}; padding: 12px 16px; border-bottom: 0.5px solid ${colors.border}40;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 16px; font-weight: 500;">${dest.name}</div>
+            <span class="badge" style="background: ${colors.border}15; color: ${colors.accent};">${status.label}</span>
+          </div>
+          <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${dest.km} km · ${TRUCK_LABELS[s.truckType]}</div>
+        </div>
+        <div style="padding: 14px;">
+          ${mainContent}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHistory() {
+    const content = document.getElementById('history-content');
+    if (state.history.length === 0) {
+      content.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Nu există curse finalizate încă.</p>';
+      return;
+    }
+
+    const rows = state.history.map(h => {
+      const deltaClass = Math.abs(h.deltaMin) <= 5 ? '#3B6D11' : Math.abs(h.deltaMin) <= 20 ? '#854F0B' : '#A32D2D';
+      return `
+        <tr style="border-bottom: 0.5px solid var(--border);">
+          <td style="padding: 8px;">${h.date}</td>
+          <td style="padding: 8px; font-weight: 500;">${h.destination}</td>
+          <td style="padding: 8px; text-align: center;">${h.truckType}</td>
+          <td style="padding: 8px; text-align: center;">${formatTime(new Date(h.confirmedAt))}</td>
+          <td style="padding: 8px; text-align: center;">${formatTime(new Date(h.estimatedArrival))}</td>
+          <td style="padding: 8px; text-align: center; font-weight: 500;">${formatTime(new Date(h.actualArrival))}</td>
+          <td style="padding: 8px; text-align: center; font-weight: 500; color: ${deltaClass};">${h.deltaMin > 0 ? '+' : ''}${h.deltaMin} min</td>
+        </tr>
+      `;
+    }).join('');
+
+    const avgDelta = Math.round(state.history.reduce((s, h) => s + h.deltaMin, 0) / state.history.length);
+    const onTimePct = Math.round(state.history.filter(h => Math.abs(h.deltaMin) <= 5).length / state.history.length * 100);
+    const latePct = Math.round(state.history.filter(h => h.deltaMin > 20).length / state.history.length * 100);
+
+    content.innerHTML = `
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+          <thead style="background: var(--bg-secondary); border-bottom: 0.5px solid var(--border);">
+            <tr>
+              <th style="padding: 8px; text-align: left;">Data</th>
+              <th style="padding: 8px; text-align: left;">Destinație</th>
+              <th style="padding: 8px; text-align: center;">Camion</th>
+              <th style="padding: 8px; text-align: center;">Plecare</th>
+              <th style="padding: 8px; text-align: center;">ETA</th>
+              <th style="padding: 8px; text-align: center;">Sosire reală</th>
+              <th style="padding: 8px; text-align: center;">Delta</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      ${state.history.length >= 3 ? `
+        <div style="margin-top: 1rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md);">
+          <strong style="font-size: 13px;">Statistici:</strong>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 8px;">
+            <div><div style="font-size: 11px; color: var(--text-secondary);">Delta mediu</div><div style="font-weight: 500; font-size: 18px;">${avgDelta} min</div></div>
+            <div><div style="font-size: 11px; color: var(--text-secondary);">La timp (≤5 min)</div><div style="font-weight: 500; font-size: 18px; color: #3B6D11;">${onTimePct}%</div></div>
+            <div><div style="font-size: 11px; color: var(--text-secondary);">Întârzieri (&gt;20 min)</div><div style="font-weight: 500; font-size: 18px; color: #A32D2D;">${latePct}%</div></div>
+          </div>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function render() {
+    const grid = document.getElementById('cards-grid');
+    grid.innerHTML = DESTINATIONS.map(renderCard).join('');
+
+    // Attach listeners
+    document.querySelectorAll('.arrival-input').forEach(input => {
+      input.addEventListener('change', e => {
+        state.trips[e.target.dataset.dest].arrivalTime = e.target.value;
+        saveState();
+        render();
+      });
+    });
+    document.querySelectorAll('.truck-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const destId = e.target.dataset.dest;
+        state.trips[destId].truckType = e.target.dataset.truck;
+        saveState();
+        render();
+        recalculateDestination(destId);
+      });
+    });
+
+    // Now display
+    const now = new Date();
+    document.getElementById('now-display').textContent =
+      now.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }) +
+      ' · ' + formatTime(now) + ':' + String(now.getSeconds()).padStart(2, '0');
+
+    // API badge
+    const badge = document.getElementById('api-badge');
+    if (state.settings.mode === 'live' && googleMapsLoaded) {
+      badge.textContent = '● LIVE · Google Maps';
+      badge.style.background = '#EAF3DE';
+      badge.style.color = '#27500A';
+    } else if (state.settings.mode === 'live' && !googleMapsLoaded) {
+      badge.textContent = '⚠ LIVE eroare - verifică cheia';
+      badge.style.background = '#FCEBEB';
+      badge.style.color = '#501313';
+    } else {
+      badge.textContent = '○ DEMO (simulat)';
+      badge.style.background = '#FAEEDA';
+      badge.style.color = '#633806';
+    }
+
+    // History panel
+    if (document.getElementById('history-panel').style.display !== 'none') {
+      renderHistory();
+    }
+  }
+
+  // === ACTIONS ===
+  window.confirmDeparture = function(destId) {
+    const trip = state.trips[destId];
+    const now = new Date();
+    trip.confirmed = true;
+    trip.confirmedAt = now;
+    trip.estimatedArrival = new Date(now.getTime() + trip.transitHours * 3600000);
+    saveState();
+    render();
+  };
+
+  window.confirmArrival = function(destId) {
+    const trip = state.trips[destId];
+    const dest = DESTINATIONS.find(d => d.id === destId);
+    const actualArrival = new Date();
+    const estimated = trip.estimatedArrival;
+    const deltaMin = Math.round((actualArrival - estimated) / 60000);
+
+    state.history.unshift({
+      id: Date.now(),
+      destination: dest.name,
+      truckType: trip.truckType,
+      date: new Date().toLocaleDateString('ro-RO'),
+      targetArrival: trip.arrivalTime,
+      confirmedAt: trip.confirmedAt.toISOString(),
+      estimatedArrival: estimated.toISOString(),
+      actualArrival: actualArrival.toISOString(),
+      deltaMin: deltaMin,
+      transitHours: trip.transitHours
+    });
+    state.history = state.history.slice(0, 100);
+
+    // Reset
+    trip.confirmed = false;
+    trip.confirmedAt = null;
+    trip.estimatedArrival = null;
+    trip.arrivalTime = dest.defaultArrival;
+    saveState();
+    render();
+    recalculateDestination(destId);
+  };
+
+  window.cancelDeparture = function(destId) {
+    if (!confirm('Anulezi plecarea? Datele nu se salvează în istoric.')) return;
+    const trip = state.trips[destId];
+    trip.confirmed = false;
+    trip.confirmedAt = null;
+    trip.estimatedArrival = null;
+    saveState();
+    render();
+  };
+
+  // === SETTINGS PANEL ===
+  document.getElementById('settings-btn').addEventListener('click', () => {
+    const panel = document.getElementById('settings-panel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    document.getElementById('api-key-input').value = state.settings.apiKey;
+    document.getElementById('mode-select').value = state.settings.mode;
+    document.getElementById('buffer-input').value = state.settings.bufferMin;
+    document.getElementById('interval-select').value = state.settings.intervalMin;
+    document.getElementById('history-panel').style.display = 'none';
+  });
+
+  document.getElementById('close-settings').addEventListener('click', () => {
+    document.getElementById('settings-panel').style.display = 'none';
+  });
+
+  document.getElementById('save-settings').addEventListener('click', async () => {
+    const newApiKey = document.getElementById('api-key-input').value.trim();
+    const newMode = document.getElementById('mode-select').value;
+    const newBuffer = parseInt(document.getElementById('buffer-input').value) || 20;
+    const newInterval = parseInt(document.getElementById('interval-select').value);
+
+    state.settings.apiKey = newApiKey;
+    state.settings.mode = newMode;
+    state.settings.bufferMin = newBuffer;
+    state.settings.intervalMin = newInterval;
+
+    if (newMode === 'live' && newApiKey && !googleMapsLoaded) {
+      try {
+        await loadGoogleMaps(newApiKey);
+        alert('Google Maps încărcat cu succes!');
+      } catch(e) {
+        alert('Eroare la încărcare Google Maps: ' + e.message);
+      }
+    }
+    setupInterval();
+    saveState();
+    render();
+    recalculateAll();
+    document.getElementById('settings-panel').style.display = 'none';
+  });
+
+  document.getElementById('test-api').addEventListener('click', async () => {
+    const apiKey = document.getElementById('api-key-input').value.trim();
+    const resultDiv = document.getElementById('test-result');
+    if (!apiKey) {
+      resultDiv.innerHTML = '<span style="color: #A32D2D;">⚠ Introduci cheia întâi</span>';
+      return;
+    }
+    resultDiv.innerHTML = '<span class="pulse" style="color: var(--text-secondary);">Testez cheia...</span>';
+    try {
+      await loadGoogleMaps(apiKey);
+      const result = await fetchRealTime(DESTINATIONS[0]);
+      resultDiv.innerHTML = `<span style="color: #3B6D11;">✓ Cheia funcționează! Test Cluj: ${formatDur(result.durationHours)} (${Math.round(result.distanceKm)} km)</span>`;
+    } catch(e) {
+      resultDiv.innerHTML = `<span style="color: #A32D2D;">✗ Eroare: ${e.message}. Verifică: (1) cheia e corectă, (2) restricțiile includ acest domeniu, (3) API-urile Maps JavaScript + Distance Matrix sunt activate.</span>`;
+    }
+  });
+
+  // === HISTORY PANEL ===
+  document.getElementById('history-btn').addEventListener('click', () => {
+    const panel = document.getElementById('history-panel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    document.getElementById('settings-panel').style.display = 'none';
+    renderHistory();
+  });
+
+  document.getElementById('close-history').addEventListener('click', () => {
+    document.getElementById('history-panel').style.display = 'none';
+  });
+
+  document.getElementById('clear-history').addEventListener('click', () => {
+    if (!confirm('Ștergi tot istoricul?')) return;
+    state.history = [];
+    saveState();
+    renderHistory();
+  });
+
+  document.getElementById('recalc-btn').addEventListener('click', () => {
+    recalculateAll();
+  });
+
+  // === INTERVAL ===
+  function setupInterval() {
+    if (recalcInterval) clearInterval(recalcInterval);
+    if (state.settings.intervalMin > 0) {
+      recalcInterval = setInterval(recalculateAll, state.settings.intervalMin * 60000);
+    }
+  }
+
+  // === INIT ===
+  async function init() {
+    render();
+    setInterval(render, 1000); // pentru countdown
+
+    if (state.settings.mode === 'live' && state.settings.apiKey) {
+      try {
+        await loadGoogleMaps(state.settings.apiKey);
+        render();
+      } catch(e) {
+        console.error('Init Google Maps failed', e);
+      }
+    }
+
+    setupInterval();
+    if (state.settings.mode === 'live') {
+      recalculateAll();
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
