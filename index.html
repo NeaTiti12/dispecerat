@@ -118,7 +118,6 @@
 <h2 class="sr-only">Dispecerat tranzit Joița către Cluj, Timișoara, Iași cu Google Maps live</h2>
 
 <div class="container">
-  <!-- Header -->
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
     <div>
       <h1>Dispecerat tranzit Joița</h1>
@@ -132,7 +131,6 @@
     </div>
   </div>
 
-  <!-- Settings panel -->
   <div id="settings-panel" class="card" style="display: none; padding: 1.25rem; margin-bottom: 1rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
       <h2 style="margin: 0;">Setări aplicație</h2>
@@ -177,7 +175,6 @@
     <div id="test-result" style="margin-top: 10px; font-size: 13px;"></div>
   </div>
 
-  <!-- History panel -->
   <div id="history-panel" class="card" style="display: none; padding: 1.25rem; margin-bottom: 1rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
       <h2 style="margin: 0;">Istoric curse</h2>
@@ -189,7 +186,6 @@
     <div id="history-content"></div>
   </div>
 
-  <!-- Main cards grid -->
   <div id="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;"></div>
 
   <div style="margin-top: 1.5rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 11px; color: var(--text-secondary); text-align: center;">
@@ -199,7 +195,6 @@
 
 <script>
 (function() {
-  // === CONFIGURARE ===
   const DESTINATIONS = [
     { id: 'cluj',      name: 'Cluj-Napoca', lat: 46.7712, lng: 23.6236, defaultArrival: '07:00', fallbackTransit: 7.10, km: 537 },
     { id: 'timisoara', name: 'Timișoara',   lat: 45.7489, lng: 21.2087, defaultArrival: '08:00', fallbackTransit: 7.30, km: 560 },
@@ -210,18 +205,17 @@
   const TRUCK_LABELS = { '8p': 'Camion 8 paleți (≤3,5t)', '14p': 'Camion 14 paleți', '32p': 'TIR 32 paleți' };
   const STORAGE_KEY = 'dispecerat_tranzit_v1';
 
-  // === STATE ===
   let state = loadState();
   let googleMapsLoaded = false;
   let distanceMatrixService = null;
   let recalcInterval = null;
+  let mapsLoadingPromise = null;
 
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Revive dates
         if (parsed.trips) {
           Object.keys(parsed.trips).forEach(k => {
             if (parsed.trips[k].lastCalc) parsed.trips[k].lastCalc = new Date(parsed.trips[k].lastCalc);
@@ -263,7 +257,6 @@
     } catch(e) { console.error('State save error', e); }
   }
 
-  // === UTILITIES ===
   function formatDur(hours) {
     const abs = Math.abs(hours);
     const h = Math.floor(abs);
@@ -302,28 +295,63 @@
     blue:   { bg: '#E6F1FB', border: '#185FA5', text: '#042C53', accent: '#0C447C' }
   };
 
-  // === GOOGLE MAPS INTEGRATION ===
+  // === GOOGLE MAPS INTEGRATION — FIXED ===
+  // Folosesc callback-ul oficial Google în loc de event onload
   function loadGoogleMaps(apiKey) {
-    return new Promise((resolve, reject) => {
-      if (window.google && window.google.maps) {
-        resolve();
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + apiKey + '&libraries=&loading=async';
-      script.async = true;
-      script.onload = () => {
-        googleMapsLoaded = true;
-        distanceMatrixService = new google.maps.DistanceMatrixService();
-        resolve();
+    // Dacă deja e în curs de încărcare, returnează promise-ul existent
+    if (mapsLoadingPromise) return mapsLoadingPromise;
+    
+    // Dacă deja e încărcat
+    if (window.google && window.google.maps && window.google.maps.DistanceMatrixService) {
+      googleMapsLoaded = true;
+      distanceMatrixService = new google.maps.DistanceMatrixService();
+      return Promise.resolve();
+    }
+
+    mapsLoadingPromise = new Promise((resolve, reject) => {
+      // Timeout de siguranță — 15 secunde
+      const timeoutId = setTimeout(() => {
+        reject(new Error('Timeout: Google Maps nu s-a încărcat în 15 secunde. Verifică cheia, restricțiile și conexiunea la internet.'));
+      }, 15000);
+
+      // Callback-ul oficial folosit de Google
+      window.initGoogleMaps = function() {
+        clearTimeout(timeoutId);
+        try {
+          if (!google || !google.maps || !google.maps.DistanceMatrixService) {
+            reject(new Error('Google Maps încărcat dar DistanceMatrixService lipsește'));
+            return;
+          }
+          distanceMatrixService = new google.maps.DistanceMatrixService();
+          googleMapsLoaded = true;
+          resolve();
+        } catch(e) {
+          reject(e);
+        }
       };
-      script.onerror = () => reject(new Error('Failed to load Google Maps'));
-      window.gm_authFailure = () => {
+
+      // Handler pentru eroare de autentificare
+      window.gm_authFailure = function() {
+        clearTimeout(timeoutId);
         googleMapsLoaded = false;
-        reject(new Error('API key invalid or restricted'));
+        mapsLoadingPromise = null;
+        reject(new Error('Cheia API e invalidă sau restricționată. Verifică: (1) cheia e corectă, (2) restricțiile Website includ acest domeniu, (3) Maps JavaScript API + Distance Matrix API sunt activate.'));
+      };
+
+      const script = document.createElement('script');
+      // URL CORECT — fără libraries gol, cu callback oficial
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&callback=initGoogleMaps&v=weekly';
+      script.async = true;
+      script.defer = true;
+      script.onerror = function() {
+        clearTimeout(timeoutId);
+        mapsLoadingPromise = null;
+        reject(new Error('Nu s-a putut încărca scriptul Google Maps. Verifică conexiunea la internet.'));
       };
       document.head.appendChild(script);
     });
+
+    return mapsLoadingPromise;
   }
 
   async function fetchRealTime(dest) {
@@ -341,12 +369,12 @@
       };
       distanceMatrixService.getDistanceMatrix(request, (response, status) => {
         if (status !== 'OK') {
-          reject(new Error('Status: ' + status));
+          reject(new Error('Status request: ' + status));
           return;
         }
         const element = response.rows[0].elements[0];
         if (element.status !== 'OK') {
-          reject(new Error('Element status: ' + element.status));
+          reject(new Error('Status element: ' + element.status));
           return;
         }
         const durationSec = element.duration_in_traffic ? element.duration_in_traffic.value : element.duration.value;
@@ -370,11 +398,9 @@
       if (state.settings.mode === 'live' && googleMapsLoaded && state.settings.apiKey) {
         const result = await fetchRealTime(dest);
         let transitRaw = result.durationHours * TRUCK_FACTORS[trip.truckType];
-        // Adaugă pauză obligatorie UE 561 dacă > 4h30
         if (transitRaw > 4.5) transitRaw += 0.75;
         trip.transitHours = transitRaw;
       } else {
-        // DEMO: fallback + variație ±15%
         const base = dest.fallbackTransit;
         const truckMultiplier = TRUCK_FACTORS[trip.truckType] / TRUCK_FACTORS['14p'];
         const variation = (Math.random() - 0.5) * 0.3 * base;
@@ -395,7 +421,6 @@
     }
   }
 
-  // === RENDER ===
   function renderCard(dest) {
     const s = state.trips[dest.id];
     const arrival = parseTime(s.arrivalTime);
@@ -558,7 +583,6 @@
     const grid = document.getElementById('cards-grid');
     grid.innerHTML = DESTINATIONS.map(renderCard).join('');
 
-    // Attach listeners
     document.querySelectorAll('.arrival-input').forEach(input => {
       input.addEventListener('change', e => {
         state.trips[e.target.dataset.dest].arrivalTime = e.target.value;
@@ -576,13 +600,11 @@
       });
     });
 
-    // Now display
     const now = new Date();
     document.getElementById('now-display').textContent =
       now.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }) +
       ' · ' + formatTime(now) + ':' + String(now.getSeconds()).padStart(2, '0');
 
-    // API badge
     const badge = document.getElementById('api-badge');
     if (state.settings.mode === 'live' && googleMapsLoaded) {
       badge.textContent = '● LIVE · Google Maps';
@@ -598,13 +620,11 @@
       badge.style.color = '#633806';
     }
 
-    // History panel
     if (document.getElementById('history-panel').style.display !== 'none') {
       renderHistory();
     }
   }
 
-  // === ACTIONS ===
   window.confirmDeparture = function(destId) {
     const trip = state.trips[destId];
     const now = new Date();
@@ -636,7 +656,6 @@
     });
     state.history = state.history.slice(0, 100);
 
-    // Reset
     trip.confirmed = false;
     trip.confirmedAt = null;
     trip.estimatedArrival = null;
@@ -656,7 +675,6 @@
     render();
   };
 
-  // === SETTINGS PANEL ===
   document.getElementById('settings-btn').addEventListener('click', () => {
     const panel = document.getElementById('settings-panel');
     panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
@@ -685,7 +703,6 @@
     if (newMode === 'live' && newApiKey && !googleMapsLoaded) {
       try {
         await loadGoogleMaps(newApiKey);
-        alert('Google Maps încărcat cu succes!');
       } catch(e) {
         alert('Eroare la încărcare Google Maps: ' + e.message);
       }
@@ -704,17 +721,16 @@
       resultDiv.innerHTML = '<span style="color: #A32D2D;">⚠ Introduci cheia întâi</span>';
       return;
     }
-    resultDiv.innerHTML = '<span class="pulse" style="color: var(--text-secondary);">Testez cheia...</span>';
+    resultDiv.innerHTML = '<span class="pulse" style="color: var(--text-secondary);">Testez cheia (max 15 sec)...</span>';
     try {
       await loadGoogleMaps(apiKey);
       const result = await fetchRealTime(DESTINATIONS[0]);
-      resultDiv.innerHTML = `<span style="color: #3B6D11;">✓ Cheia funcționează! Test Cluj: ${formatDur(result.durationHours)} (${Math.round(result.distanceKm)} km)</span>`;
+      resultDiv.innerHTML = '<span style="color: #3B6D11;">✓ Cheia funcționează! Test Cluj: ' + formatDur(result.durationHours) + ' (' + Math.round(result.distanceKm) + ' km)</span>';
     } catch(e) {
-      resultDiv.innerHTML = `<span style="color: #A32D2D;">✗ Eroare: ${e.message}. Verifică: (1) cheia e corectă, (2) restricțiile includ acest domeniu, (3) API-urile Maps JavaScript + Distance Matrix sunt activate.</span>`;
+      resultDiv.innerHTML = '<span style="color: #A32D2D;">✗ Eroare: ' + e.message + '</span>';
     }
   });
 
-  // === HISTORY PANEL ===
   document.getElementById('history-btn').addEventListener('click', () => {
     const panel = document.getElementById('history-panel');
     panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
@@ -737,7 +753,6 @@
     recalculateAll();
   });
 
-  // === INTERVAL ===
   function setupInterval() {
     if (recalcInterval) clearInterval(recalcInterval);
     if (state.settings.intervalMin > 0) {
@@ -745,10 +760,9 @@
     }
   }
 
-  // === INIT ===
   async function init() {
     render();
-    setInterval(render, 1000); // pentru countdown
+    setInterval(render, 1000);
 
     if (state.settings.mode === 'live' && state.settings.apiKey) {
       try {
