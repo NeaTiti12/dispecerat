@@ -43,6 +43,7 @@
   .container { max-width: 1400px; margin: 0 auto; }
   h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
   h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+  h3 { font-size: 15px; font-weight: 500; margin: 1rem 0 8px; color: var(--text-primary); }
   input, select, button {
     background: var(--bg-primary);
     border: 0.5px solid var(--border);
@@ -88,6 +89,11 @@
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
   .blink { animation: blink 1s ease-in-out infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .legend-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .legend-table th, .legend-table td { padding: 8px 10px; text-align: left; border-bottom: 0.5px solid var(--border); }
+  .legend-table th { background: var(--bg-secondary); font-weight: 500; font-size: 12px; }
+  .legend-section { margin-bottom: 1.5rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); }
+  .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -102,6 +108,7 @@
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <span id="api-badge" class="badge" style="background: #FAEEDA; color: #633806;">⚠ Nu e configurat API-ul</span>
       <button id="settings-btn">⚙ Setări</button>
+      <button id="legend-btn">📖 Legendă</button>
       <button id="history-btn">📋 Istoric</button>
       <button id="recalc-btn" class="primary">↻ Recalculează</button>
     </div>
@@ -126,13 +133,13 @@
         </select>
       </div>
       <div>
-        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Buffer siguranță (minute)</label>
-        <input type="number" id="buffer-input" value="20" min="0" max="120" style="width: 100%;">
-      </div>
-      <div>
         <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Buffer frontieră BG (min)</label>
         <input type="number" id="border-buffer-input" value="30" min="0" max="180" style="width: 100%;">
         <p style="font-size: 11px; color: var(--text-tertiary); margin: 4px 0 0;">Doar pentru ruta Sofia</p>
+      </div>
+      <div>
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Decalaj Loading 1 (min înainte)</label>
+        <input type="number" id="loading1-offset-input" value="30" min="0" max="180" style="width: 100%;">
       </div>
       <div>
         <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Recalculare automată</label>
@@ -144,16 +151,107 @@
         </select>
       </div>
     </div>
-    <div style="margin-top: 1rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary);">
-      <strong style="color: var(--text-primary);">Factori corecție camion:</strong>
-      8p ≤3,5t: ×1.05 · 14p &gt;3,5t: ×1.18 (limitator UE 90 km/h) · 32p TIR: ×1.20<br>
-      Pauza 45 min (Reg. UE 561/2006) se adaugă automat dacă timp condus &gt; 4h30.
-    </div>
     <div style="margin-top: 1rem; display: flex; gap: 8px;">
       <button id="save-settings" class="success">💾 Salvează setările</button>
       <button id="test-api">🧪 Testează cheia API</button>
     </div>
     <div id="test-result" style="margin-top: 10px; font-size: 13px;"></div>
+  </div>
+
+  <div id="legend-panel" class="card" style="display: none; padding: 1.25rem; margin-bottom: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="margin: 0;">📖 Legendă aplicație</h2>
+      <button id="close-legend">✕</button>
+    </div>
+
+    <div class="legend-section">
+      <h3 style="margin-top: 0;">🚚 Factori corecție timp de tranzit (față de Google Maps)</h3>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Google Maps returnează timpul pentru un <strong>autoturism normal</strong>. Aplicația ajustează acest timp pentru camioane.</p>
+      <table class="legend-table">
+        <thead>
+          <tr><th>Tipologie camion</th><th>Greutate</th><th>Factor</th><th>Pauză obligatorie</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>8 paleți</strong></td><td>≤ 3,5 t</td><td>×1.05</td><td style="color: #3B6D11;">NU (fără limitator UE)</td></tr>
+          <tr><td><strong>14 paleți</strong></td><td>&gt; 3,5 t</td><td>×1.18</td><td>DA dacă timp condus &gt; 4h30 (+45 min)</td></tr>
+          <tr><td><strong>32 paleți (TIR)</strong></td><td>&gt; 3,5 t, 40 t</td><td>×1.20</td><td>DA dacă timp condus &gt; 4h30 (+45 min)</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">
+        Raționament: camioanele &gt;3,5t au limitator UE obligatoriu la 90 km/h (Dir. 92/6/CEE).
+        Pauza 45 min e conform Reg. UE 561/2006 pentru șofer.
+        Camionul de 8p (tip Sprinter/Daily) nu are limitator și e exceptat de la Reg. 561 dacă nu e echipat cu tahograf comercial.
+      </p>
+    </div>
+
+    <div class="legend-section">
+      <h3 style="margin-top: 0;">🏭 Loading 1 vs Loading 2 (dublă încărcare)</h3>
+      <p style="font-size: 13px; margin-bottom: 8px;">Camionul încarcă din 2 depozite înainte de plecarea finală:</p>
+      <table class="legend-table">
+        <thead>
+          <tr><th>Etapă</th><th>Când</th><th>Semnificație</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong style="color: #854F0B;">Loading 1</strong></td><td>Primul depozit</td><td>Ora la care trebuie început primul depozit (cu <span id="loading1-min-display">30</span> min mai devreme decât Loading 2)</td></tr>
+          <tr><td><strong style="color: #185FA5;">Loading 2</strong></td><td>Al 2-lea depozit + plecare</td><td>Ora finală de plecare calculată pe baza timpului de tranzit Google Maps</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">
+        Decalajul dintre Loading 1 și Loading 2 este configurabil din Setări.
+      </p>
+    </div>
+
+    <div class="legend-section">
+      <h3 style="margin-top: 0;">🚦 Culori status (semaforul de urgență)</h3>
+      <table class="legend-table">
+        <thead>
+          <tr><th>Status</th><th>Condiție</th><th>Acțiune recomandată</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="status-dot" style="background: #3B6D11;"></span><strong>CONFORTABIL</strong></td><td>&gt; 60 min până la plecare</td><td>Totul OK, urmăriți normal</td></tr>
+          <tr><td><span class="status-dot" style="background: #854F0B;"></span><strong>ATENȚIE</strong></td><td>15–60 min până la plecare</td><td>Pregătiți șoferul și marfa</td></tr>
+          <tr><td><span class="status-dot" style="background: #993C1D;"></span><strong>URGENT</strong></td><td>&lt; 15 min până la plecare</td><td>Plecare imediat</td></tr>
+          <tr><td><span class="status-dot" style="background: #A32D2D;"></span><strong>DEPĂȘIT</strong></td><td>Ora plecării a trecut</td><td>Se recalculează ETA, posibil întârziere</td></tr>
+          <tr><td><span class="status-dot" style="background: #185FA5;"></span><strong>ÎN TRANZIT</strong></td><td>Plecarea confirmată</td><td>Urmăriți ETA, marcați sosirea la destinație</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legend-section">
+      <h3 style="margin-top: 0;">⏱ Adăugări speciale pentru Sofia (BG)</h3>
+      <p style="font-size: 13px; margin-bottom: 4px;">La ruta internațională către Sofia se adaugă un <strong>buffer de frontieră</strong> (configurabil, default 30 min) pentru traversarea punctului Giurgiu–Ruse.</p>
+      <p style="font-size: 12px; color: var(--text-tertiary);">Google Maps nu estimează timpul pentru controlul la frontieră.</p>
+    </div>
+
+    <div class="legend-section">
+      <h3 style="margin-top: 0;">📍 Destinații fixe și variabilă</h3>
+      <table class="legend-table">
+        <thead>
+          <tr><th>#</th><th>Tip</th><th>Destinație</th><th>Observație</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Fixă</td><td>Cluj-Napoca</td><td>Default sosire: 07:00 mâine</td></tr>
+          <tr><td>2</td><td>Fixă</td><td>Timișoara</td><td>Default sosire: 08:00 mâine</td></tr>
+          <tr><td>3</td><td>Fixă</td><td>Iași</td><td>Default sosire: 09:00 mâine</td></tr>
+          <tr><td>4</td><td>Fixă 🇧🇬</td><td>Sofia (Bulgaria)</td><td>Default sosire: 23:00 azi · buffer frontieră</td></tr>
+          <tr><td>5</td><td>Variabilă 📍</td><td>42 reședințe județ RO</td><td>Selectează din dropdown, se reține după refresh</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legend-section">
+      <h3 style="margin-top: 0;">🔄 Formula completă de calcul</h3>
+      <pre style="background: var(--bg-primary); padding: 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border); font-size: 12px; overflow-x: auto; line-height: 1.5;">timp_tranzit = google_maps_time × factor_camion
+
+pentru 14p și 32p, dacă timp_tranzit > 4h30:
+  timp_tranzit += 45 min (pauză UE 561)
+
+pentru Sofia:
+  timp_tranzit += buffer_frontieră (30 min default)
+
+Loading 2 (ora plecare finală) = ora_sosire − timp_tranzit
+Loading 1 (primul depozit) = Loading 2 − 30 min</pre>
+    </div>
   </div>
 
   <div id="history-panel" class="card" style="display: none; padding: 1.25rem; margin-bottom: 1rem;">
@@ -167,7 +265,7 @@
     <div id="history-content"></div>
   </div>
 
-  <div id="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;"></div>
+  <div id="cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px;"></div>
 
   <div style="margin-top: 1.5rem; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 11px; color: var(--text-secondary); text-align: center;">
     Date salvate local · Google Maps Distance Matrix cu <code>departure_time=now</code> · OUG 195/2002 + Dir. 92/6/CEE
@@ -231,7 +329,9 @@
   const ORIGIN = { lat: 44.5106, lng: 25.8850, name: 'Joița, Giurgiu' };
   const TRUCK_FACTORS = { '8p': 1.05, '14p': 1.18, '32p': 1.20 };
   const TRUCK_LABELS = { '8p': 'Camion 8 paleți (≤3,5t)', '14p': 'Camion 14 paleți', '32p': 'TIR 32 paleți' };
-  const STORAGE_KEY = 'dispecerat_tranzit_v2';
+  // 8p NU aplică pauză obligatorie (exceptat de Reg. 561 fără tahograf)
+  const TRUCK_APPLIES_BREAK = { '8p': false, '14p': true, '32p': true };
+  const STORAGE_KEY = 'dispecerat_tranzit_v3';
 
   let state = loadState();
   let googleMapsLoaded = false;
@@ -273,7 +373,7 @@
         if (!parsed.settings) parsed.settings = {};
         if (!parsed.settings.variableDestId) parsed.settings.variableDestId = 'bv';
         if (parsed.settings.borderBufferMin === undefined) parsed.settings.borderBufferMin = 30;
-        if (parsed.settings.bufferMin === undefined) parsed.settings.bufferMin = 20;
+        if (parsed.settings.loading1OffsetMin === undefined) parsed.settings.loading1OffsetMin = 30;
         if (parsed.settings.intervalMin === undefined) parsed.settings.intervalMin = 30;
         if (parsed.settings.mode === undefined) parsed.settings.mode = 'demo';
         if (parsed.settings.apiKey === undefined) parsed.settings.apiKey = '';
@@ -310,7 +410,7 @@
   function createDefaultState() {
     const s = {
       trips: {},
-      settings: { apiKey: '', mode: 'demo', bufferMin: 20, borderBufferMin: 30, intervalMin: 30, variableDestId: 'bv' },
+      settings: { apiKey: '', mode: 'demo', borderBufferMin: 30, loading1OffsetMin: 30, intervalMin: 30, variableDestId: 'bv' },
       history: []
     };
     FIXED_DESTINATIONS.forEach(d => { s.trips[d.id] = createDefaultTrip(d); });
@@ -452,7 +552,10 @@
       if (state.settings.mode === 'live' && googleMapsLoaded && state.settings.apiKey) {
         const result = await fetchRealTime(dest);
         let transitRaw = result.durationHours * TRUCK_FACTORS[trip.truckType];
-        if (transitRaw > 4.5) transitRaw += 0.75;
+        // Pauza 45 min se aplică DOAR pentru camioane >3,5t (14p, 32p)
+        if (TRUCK_APPLIES_BREAK[trip.truckType] && transitRaw > 4.5) {
+          transitRaw += 0.75;
+        }
         if (dest.international) {
           transitRaw += (state.settings.borderBufferMin / 60);
         }
@@ -485,12 +588,16 @@
     const s = state.trips[dest.id];
     if (!s) return '';
     const arrival = parseTimeWithDay(s.arrivalTime, s.arrivalDay || 0);
-    const bufferMs = state.settings.bufferMin * 60000;
-    const departure = new Date(arrival.getTime() - s.transitHours * 3600000 - bufferMs);
+    // FĂRĂ buffer siguranță — ora plecare = sosire − tranzit
+    const loading2 = new Date(arrival.getTime() - s.transitHours * 3600000);
+    const loading1 = new Date(loading2.getTime() - state.settings.loading1OffsetMin * 60000);
     const now = new Date();
-    const minUntil = (departure - now) / 60000;
-    const status = getStatus(minUntil, s.confirmed);
+    const minUntilL2 = (loading2 - now) / 60000;
+    const minUntilL1 = (loading1 - now) / 60000;
+    const status = getStatus(minUntilL2, s.confirmed);
     const colors = rampColors[status.ramp];
+    const statusL1 = getStatus(minUntilL1, s.confirmed);
+    const colorsL1 = rampColors[statusL1.ramp];
     const delta = s.transitHours - s.previousTransit;
     const arrowIcon = Math.abs(delta) > 0.05 ? (delta > 0 ? '▲' : '▼') : '→';
     const arrowColor = Math.abs(delta) > 0.05 ? (delta > 0 ? '#A32D2D' : '#3B6D11') : 'var(--text-tertiary)';
@@ -509,15 +616,21 @@
       '<button class="success" onclick="confirmArrival(\'' + dest.id + '\')" style="width: 100%; padding: 10px; font-size: 14px; margin-bottom: 6px;">🏁 Confirmă SOSIREA</button>' +
       '<button onclick="cancelDeparture(\'' + dest.id + '\')" style="width: 100%; font-size: 12px; color: var(--text-secondary);">Anulează plecarea (eroare)</button>';
     } else {
-      let heroContent;
-      if (minUntil < 0) {
-        heroContent = '<div class="blink" style="font-size: 36px; font-weight: 500; color: ' + colors.border + '; letter-spacing: -0.5px;">DEPĂȘIT</div>' +
-          '<div style="font-size: 15px; font-weight: 500; color: ' + colors.accent + '; margin-top: 4px;">cu ' + formatDur(Math.abs(minUntil)/60) + '</div>' +
-          '<div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">era la ' + formatTime(departure) + ' (' + dayLabel(departure) + ')</div>';
-      } else {
-        heroContent = '<div style="font-size: 36px; font-weight: 500; color: ' + colors.accent + '; letter-spacing: -0.5px;">' + formatTime(departure) + '</div>' +
-          '<div style="font-size: 12px; color: ' + colors.text + '; margin-top: 2px;">' + dayLabel(departure) + '</div>' +
-          '<div style="font-size: 13px; color: ' + colors.text + '; margin-top: 4px;">peste ' + formatDur(minUntil/60) + '</div>';
+      // Hero: Loading 2 (mare) + Loading 1 (sub)
+      function heroBox(time, minUntil, st, col, label, accentCol) {
+        if (minUntil < 0) {
+          return '<div style="text-align: center; padding: 10px; background: ' + col.bg + '80; border-radius: var(--radius-md); border: 1.5px solid ' + col.border + '60;">' +
+            '<div style="font-size: 10px; font-weight: 500; color: ' + col.accent + '; margin-bottom: 2px; letter-spacing: 0.3px;">' + label + '</div>' +
+            '<div class="blink" style="font-size: 24px; font-weight: 500; color: ' + col.border + '; letter-spacing: -0.5px;">DEPĂȘIT</div>' +
+            '<div style="font-size: 11px; color: ' + col.accent + '; margin-top: 2px;">' + formatTime(time) + ' · cu ' + formatDur(Math.abs(minUntil)/60) + '</div>' +
+          '</div>';
+        }
+        const big = label === 'LOADING 2' ? '30px' : '22px';
+        return '<div style="text-align: center; padding: 10px; background: ' + col.bg + '80; border-radius: var(--radius-md); border: 1.5px solid ' + col.border + '40;">' +
+          '<div style="font-size: 10px; font-weight: 500; color: ' + col.accent + '; margin-bottom: 2px; letter-spacing: 0.3px;">' + label + '</div>' +
+          '<div style="font-size: ' + big + '; font-weight: 500; color: ' + accentCol + '; letter-spacing: -0.5px;">' + formatTime(time) + '</div>' +
+          '<div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">' + dayLabel(time) + ' · peste ' + formatDur(minUntil/60) + '</div>' +
+        '</div>';
       }
 
       let variableSelector = '';
@@ -536,8 +649,11 @@
         (s.truckType === t ? ' background: #191919; color: white; border-color: #191919;' : '') + '">' + t + '</button>'
       ).join('');
 
-      mainContent = '<div style="text-align: center; padding: 14px; background: ' + colors.bg + '80; border-radius: var(--radius-md); margin-bottom: 12px;">' +
-        '<div style="font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">ORA MAXIMĂ DE PLECARE</div>' + heroContent + '</div>' +
+      mainContent =
+        '<div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 12px;">' +
+          heroBox(loading1, minUntilL1, statusL1, colorsL1, 'LOADING 1', colorsL1.accent) +
+          heroBox(loading2, minUntilL2, status, colors, 'LOADING 2', colors.accent) +
+        '</div>' +
         '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 10px;">' +
           '<div style="background: var(--bg-secondary); padding: 8px 10px; border-radius: var(--radius-md);"><div style="color: var(--text-secondary); font-size: 11px;">Timp tranzit</div>' +
           '<div style="font-weight: 500; display: flex; align-items: center; gap: 4px;">' + formatDur(s.transitHours) + ' <span style="color: ' + arrowColor + '; font-size: 10px;">' + arrowIcon + '</span></div></div>' +
@@ -558,7 +674,7 @@
         '</div>' +
         '<div style="margin-bottom: 10px;"><label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Tipologie camion</label>' +
         '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;">' + truckButtons + '</div></div>' +
-        '<button class="primary" onclick="confirmDeparture(\'' + dest.id + '\')"' + (minUntil < -60 ? ' disabled' : '') + ' style="width: 100%; padding: 10px; font-size: 14px;">▶ Confirmă PLECAREA</button>';
+        '<button class="primary" onclick="confirmDeparture(\'' + dest.id + '\')"' + (minUntilL2 < -60 ? ' disabled' : '') + ' style="width: 100%; padding: 10px; font-size: 14px;">▶ Confirmă PLECAREA (Loading 2)</button>';
     }
 
     const kmValue = dest.isVariable && s.distanceKm ? s.distanceKm : dest.km;
@@ -695,6 +811,10 @@
     if (document.getElementById('history-panel').style.display !== 'none') {
       renderHistory();
     }
+
+    // Update legend with current offset
+    const loading1Display = document.getElementById('loading1-min-display');
+    if (loading1Display) loading1Display.textContent = state.settings.loading1OffsetMin;
   }
 
   window.confirmDeparture = function(destId) {
@@ -744,15 +864,24 @@
     render();
   };
 
+  function closeAllPanels() {
+    document.getElementById('settings-panel').style.display = 'none';
+    document.getElementById('legend-panel').style.display = 'none';
+    document.getElementById('history-panel').style.display = 'none';
+  }
+
   document.getElementById('settings-btn').addEventListener('click', () => {
     const panel = document.getElementById('settings-panel');
-    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-    document.getElementById('api-key-input').value = state.settings.apiKey;
-    document.getElementById('mode-select').value = state.settings.mode;
-    document.getElementById('buffer-input').value = state.settings.bufferMin;
-    document.getElementById('border-buffer-input').value = state.settings.borderBufferMin;
-    document.getElementById('interval-select').value = state.settings.intervalMin;
-    document.getElementById('history-panel').style.display = 'none';
+    const wasOpen = panel.style.display !== 'none';
+    closeAllPanels();
+    if (!wasOpen) {
+      panel.style.display = 'block';
+      document.getElementById('api-key-input').value = state.settings.apiKey;
+      document.getElementById('mode-select').value = state.settings.mode;
+      document.getElementById('border-buffer-input').value = state.settings.borderBufferMin;
+      document.getElementById('loading1-offset-input').value = state.settings.loading1OffsetMin;
+      document.getElementById('interval-select').value = state.settings.intervalMin;
+    }
   });
   document.getElementById('close-settings').addEventListener('click', () => {
     document.getElementById('settings-panel').style.display = 'none';
@@ -760,13 +889,13 @@
   document.getElementById('save-settings').addEventListener('click', async () => {
     const newApiKey = document.getElementById('api-key-input').value.trim();
     const newMode = document.getElementById('mode-select').value;
-    const newBuffer = parseInt(document.getElementById('buffer-input').value) || 20;
     const newBorderBuffer = parseInt(document.getElementById('border-buffer-input').value) || 30;
+    const newLoading1 = parseInt(document.getElementById('loading1-offset-input').value) || 30;
     const newInterval = parseInt(document.getElementById('interval-select').value);
     state.settings.apiKey = newApiKey;
     state.settings.mode = newMode;
-    state.settings.bufferMin = newBuffer;
     state.settings.borderBufferMin = newBorderBuffer;
+    state.settings.loading1OffsetMin = newLoading1;
     state.settings.intervalMin = newInterval;
     if (newMode === 'live' && newApiKey && !googleMapsLoaded) {
       try { await loadGoogleMaps(newApiKey); }
@@ -791,11 +920,20 @@
       resultDiv.innerHTML = '<span style="color: #A32D2D;">✗ Eroare: ' + e.message + '</span>';
     }
   });
+  document.getElementById('legend-btn').addEventListener('click', () => {
+    const panel = document.getElementById('legend-panel');
+    const wasOpen = panel.style.display !== 'none';
+    closeAllPanels();
+    if (!wasOpen) panel.style.display = 'block';
+  });
+  document.getElementById('close-legend').addEventListener('click', () => {
+    document.getElementById('legend-panel').style.display = 'none';
+  });
   document.getElementById('history-btn').addEventListener('click', () => {
     const panel = document.getElementById('history-panel');
-    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-    document.getElementById('settings-panel').style.display = 'none';
-    renderHistory();
+    const wasOpen = panel.style.display !== 'none';
+    closeAllPanels();
+    if (!wasOpen) { panel.style.display = 'block'; renderHistory(); }
   });
   document.getElementById('close-history').addEventListener('click', () => {
     document.getElementById('history-panel').style.display = 'none';
